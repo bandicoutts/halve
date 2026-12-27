@@ -1,281 +1,752 @@
-/* ============================================================
-   HALVE — Colors & Type Foundations
-   A premium daily logic-puzzle app. Light/dark duality is the
-   brand device: warm "paper" light mode, deep "ink" dark mode.
-   Editorial voice: Newsreader (italic serif display) + Instrument
-   Sans (body/UI) + Spline Sans Mono (labels, kickers, timer).
-   ============================================================ */
+/* ==========================================================================
+   Halve — Soft toy design tokens + shared components
+   Locked direction: the puzzle as a physical tabletop object —
+   paper ground, molded tray, matte clay and sage pieces.
+   Locked decisions: X/O symbols (clay cross, sage ring), tight contact
+   shadow under pieces, split-square logo (markup documented below).
+   Single point of change: every screen links this file.
+   Port targets: packages/design (web) and the Flutter app (tokens.json).
+   ========================================================================== */
 
-/* ---------- RAW PALETTE (reference values, do not theme on these) ---------- */
-:root {
-  /* Warm paper neutrals (light) */
-  --paper-100: #F5F0E6;   /* page background */
-  --paper-200: #EDE6D8;   /* sunken */
-  --paper-surface: #FDFAF3;
-  --clay-700:  #463F33;
-  --clay-600:  #6E6455;   /* secondary fg */
-  --clay-500:  #756B5B;   /* muted fg — darkened 2026-07-20 (WEB-AUDIT-1) from #8A7F6E: 3.46:1 on --bg failed WCAG AA's 4.5:1 for normal text; this clears it at 4.61:1 while keeping the same warm-taupe hue ratio */
-  --ink-900:   #211B14;   /* primary fg on paper */
+:root{
+  /* ── Grounds ─────────────────────────────── */
+  --paper:#ECEDE6;          /* page ground */
+  --card:#F7F6EF;           /* raised card */
+  --surface:#FAF8F1;        /* the molded object */
 
-  /* Warm ink neutrals (dark) */
-  --night-950: #161210;   /* page background */
-  --night-925: #120E0C;   /* sunken */
-  --night-850: #1F1A15;   /* surface */
-  --night-800: #2A2418;   /* raised */
-  --dust-300:  #B4A990;   /* secondary fg on ink */
-  --dust-400:  #9A8F7E;   /* muted fg on ink */
-  --dust-100:  #EDE5D7;   /* primary fg on ink */
+  /* ── Ink ─────────────────────────────────── */
+  --ink:#1B1A17;
+  --ink-soft:#3B322C;       /* object brown */
+  --ink-2:#5B584E;
+  --ink-3:#8A8578;          /* tertiary labels */
 
-  /* Amber — the hero accent AND the broad hollow ring (A). Unified. */
-  --amber-paper:   #DE5F27;  /* accent + symbol A on paper */
-  --amber-paper-s: #C24E1C;  /* pressed / strong on paper */
-  --amber-ink:     #E8703A;  /* accent + symbol A on ink */
-  --amber-ink-s:   #F2895A;  /* pressed / strong on ink */
+  /* ── Accents ─────────────────────────────── */
+  --clay:#C96F4A;   --clay-dark:#A85A38;   --clay-light:#E49B77;
+  --sage:#7D9B76;   --sage-dark:#5F7D59;   --sage-light:#A3BC9A;
+  --butter:#F0D48A; --butter-dark:#D9B96A;
+  --error:#B3402E;
+  /* Focus ring: warm ink, not a cold blue — the only neutral dark that
+     keeps >=3:1 contrast on every ground (paper, card, butter, and the
+     clay/sage button fills). */
+  --focus:#1B1A17;
 
-  /* Teal — the finer hollow ring (B) */
-  --teal-paper: #1E9C8F;  /* game symbol B on paper */
-  --teal-ink:   #45BFB2;  /* game symbol B on ink */
+  /* ── Type ────────────────────────────────── */
+  --font-display:'Fraunces', serif;
+  --font-body:'Karla', sans-serif;
+  --font-mono:'Space Mono', monospace;
+  --text-xs:11px;
+  --text-sm:12.5px;
+  --text-base:16px;
+  --text-lg:17px;
+  --text-xl:22px;
+  --text-2xl:32px;
+  --text-3xl:clamp(38px, 6vw, 56px);
+  --text-jumbo:clamp(64px, 12vw, 120px);
 
-  /* Semantic feedback (warm-leaning) */
-  --correct-l:  #4E8A66;  --correct-tint-l: #E2EFE5;
-  --wrong-l:    #C0442C;  --wrong-tint-l:   #F6E2DD;
-  --correct-d:  #6FB389;  --correct-tint-d: #1E2C22;
-  --wrong-d:    #D9553B;  --wrong-tint-d:   #2E1C18;
+  /* ── Radii ───────────────────────────────── */
+  --radius-sm:12px;
+  --radius-md:16px;
+  --radius-lg:22px;
+  --radius-xl:28px;
+  --radius-pill:999px;
 
-  /* Modal/dialog backdrop — same in both themes */
-  --scrim: rgba(10, 8, 6, 0.62);
+  /* ── Shadows ─────────────────────────────── */
+  --shadow-raise:0 14px 30px rgba(59,50,44,.14), 0 3px 8px rgba(59,50,44,.08);
+  --shadow-card:0 8px 20px rgba(59,50,44,.10), 0 2px 6px rgba(59,50,44,.06);
+  --shadow-chip:0 2px 6px rgba(59,50,44,.10);
+  --shadow-btn:0 4px 0 #DCD5C6, 0 7px 14px rgba(59,50,44,.12);
+  --shadow-btn-hover:0 5px 0 #DCD5C6, 0 9px 18px rgba(59,50,44,.14);
+  --shadow-btn-press:0 1px 0 #DCD5C6, 0 3px 7px rgba(59,50,44,.10);
+  --shadow-well:inset 2px 3px 7px rgba(59,50,44,.12), inset -2px -2px 5px rgba(255,255,255,.85);
+  --shadow-well-given:inset 2px 3px 7px rgba(59,50,44,.18), inset -1px -1px 4px rgba(255,255,255,.45);
+  /* LOCKED (user decision): tight contact shadow — pieces rest IN their wells,
+     not floating above them. Depth lives in the tray/wells/buttons, not under
+     36 individual pieces. */
+  --shadow-token:drop-shadow(0 2px 1px rgba(59,50,44,.30));
+
+  /* ── Motion ──────────────────────────────── */
+  --dur-fast:.1s;
+  --dur-med:.15s;
+  --dur-slow:.3s;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+
+  /* ── Spacing (multiples of 4) ────────────── */
+  --space-1:4px;  --space-2:8px;  --space-3:12px;  --space-4:16px;
+  --space-5:20px; --space-6:24px; --space-8:32px;  --space-10:40px;
+  --space-12:48px; --space-16:64px;
+
+  /* ── Component sizing ────────────────────── */
+  --hm-cell-max:40px;  /* heatmap cell cap — cells are fluid below this */
 }
 
-/* ---------- SEMANTIC TOKENS — LIGHT (Paper) is the default ---------- */
-:root {
-  --bg:            var(--paper-100);
-  --bg-sunken:     var(--paper-200);
-  --surface:       var(--paper-surface);
-  --surface-raised:#FFFFFF;
-  --fg-1:          var(--ink-900);
-  --fg-2:          var(--clay-600);
-  --fg-3:          var(--clay-500);
-  --hairline:      rgba(31, 26, 20, 0.16);
-  --hairline-2:    rgba(31, 26, 20, 0.28);
+*{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  margin:0;
+  background-color:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:var(--text-base);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{ background:var(--butter); }
 
-  --accent:        var(--amber-paper);
-  --accent-strong: var(--amber-paper-s);
-  --accent-tint:   rgba(222, 95, 39, 0.12);
-  --on-accent:     #1B1410;      /* dark warm ink on the bright amber button */
-  /* Added 2026-07-20 (WEB-AUDIT-1): --accent as a TEXT color on --bg is
-     3.20:1, below WCAG AA's 4.5:1 — but --accent is shared with the button
-     background and the disc game-piece fill, so it can't just be darkened
-     globally. Use --accent-text wherever --accent colors text (kickers,
-     nav-link hover/active state, streak numbers) — never for backgrounds,
-     borders, or the amber ring symbol. 4.89:1 on --bg. */
-  --accent-text:   #B44414;
+/* ── Type helpers ─────────────────────────────────────────────── */
+.font-display{ font-family:var(--font-display); font-variation-settings:'SOFT' 100, 'WONK' 1; }
+.kicker{
+  font-family:var(--font-mono); font-weight:700;
+  font-size:var(--text-xs); letter-spacing:.18em; text-transform:uppercase;
+  color:var(--ink-3); margin:0;
+}
+.tnum{ font-variant-numeric:tabular-nums; }
 
-  --symbol-a:   var(--amber-paper);   /* broad hollow ring */
-  --symbol-b:   var(--teal-paper);    /* finer hollow ring */
+/* ── Masthead (shared header) ───────────────────────────────────
+   TWO MODES, one component:
+   · STANDARD (default markup): brand + Practice + Archive + account
+     control — the avatar menu when signed in (Stats + Sign out live
+     there, NOT in the top nav), a Sign in pill for guests.
+   · FOCUSED (play screens: daily, past-date, practice play): add
+     class "focused" and keep only brand + an exit backlink. No nav
+     mid-solve. Puzzle identity moves to the .puzzle-id line directly
+     above the board; the timer appears only in the win state. */
+.masthead{ position:relative; border-bottom:2px solid var(--ink); }
+.masthead-inner{
+  position:relative; z-index:1;
+  max-width:720px; margin:0 auto; padding:20px 20px 18px;
+  display:flex; flex-direction:column; gap:14px;
+}
+.masthead-inner.wide{ max-width:1140px; }
+.masthead-row{
+  display:flex; justify-content:space-between; align-items:center;
+  gap:16px; flex-wrap:wrap;
+}
+.brand{ display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); }
+.brand svg{ width:44px; height:44px; display:block; filter:drop-shadow(0 3px 4px rgba(59,50,44,.25)); }
+.brand svg.sm{ width:28px; height:28px; }
+.wordmark{
+  font-family:var(--font-display); font-weight:600; font-size:32px;
+  letter-spacing:-.01em; margin:0; line-height:1;
+  font-variation-settings:'SOFT' 100, 'WONK' 1;
+}
+.wordmark.sm{ font-size:22px; }
 
-  /* Board surfaces */
-  --plate:      rgba(31, 26, 20, 0.055);  /* given-cell plate */
-  --hover:      rgba(31, 26, 20, 0.045);  /* interactive hover wash */
-  --err:        #C0442C;                  /* violation marker */
+/* site nav — text links in the masthead row */
+.sitenav{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.sitenav a{
+  font-family:var(--font-body); font-weight:700; font-size:14px;
+  color:var(--ink-2); text-decoration:none; padding:6px 2px;
+  border-bottom:2px solid transparent;
+}
+.sitenav a:hover{ color:var(--ink); border-bottom-color:var(--butter-dark); }
+.sitenav a[aria-current="page"]{ color:var(--ink); border-bottom-color:var(--clay); }
+.sitenav a:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+.sitenav .nav-cta{
+  color:var(--ink); background:var(--surface);
+  border:0; border-radius:var(--radius-pill); padding:8px 18px;
+  box-shadow:var(--shadow-chip);
+}
+.sitenav .nav-cta:hover{ background:var(--butter); border-bottom-color:transparent; }
 
-  --correct:       var(--correct-l);
-  --correct-tint:  var(--correct-tint-l);
-  --wrong:         var(--wrong-l);
-  --wrong-tint:    var(--wrong-tint-l);
+/* back link — quiet mono link */
+.backlink{
+  display:inline-block;
+  font-family:var(--font-body); font-weight:700; font-size:13px;
+  color:var(--ink-2); text-decoration:none;
+  padding:7px 12px; border-radius:var(--radius-pill);
+}
+.backlink:hover{ background:var(--card); color:var(--ink); }
+.backlink:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
 
-  --shadow-sm: 0 1px 2px rgba(33,28,21,0.06);
-  --shadow-md: 0 4px 16px -6px rgba(33,28,21,0.12);
-  --shadow-lg: 0 18px 48px -12px rgba(33,28,21,0.18);
-  --shadow-cell: 0 1px 0 rgba(33,28,21,0.05), 0 2px 6px -3px rgba(33,28,21,0.12);
+/* ── Status pills ─────────────────────────────────────────────── */
+.chips{ display:flex; gap:10px; flex-wrap:wrap; }
+.chip{
+  display:inline-block;
+  font-family:var(--font-body); font-weight:700; font-size:var(--text-sm);
+  color:var(--ink); background:var(--surface);
+  border-radius:var(--radius-pill); padding:6px 14px;
+  box-shadow:var(--shadow-chip);
+  font-variant-numeric:tabular-nums;
+}
+.chip-butter{ background:var(--butter); }
+.chip-clay{ background:var(--clay-dark); color:#FFF6EC; }
+.chip-sage{ background:var(--sage-dark); color:#FBFDF9; }
 
-  color-scheme: light;
+/* ── Puzzle identity line ──────────────────────────────────────────
+   Puzzle context (Daily · No. 214 · Medium) lives here — directly
+   above the board, never in the masthead. Identical treatment on
+   daily, past-date and practice play. */
+.puzzle-id{
+  margin:20px 0 14px; text-align:center;
+  font-family:var(--font-mono); font-weight:700; font-size:12px;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--ink-2);
+  font-variant-numeric:tabular-nums;
+}
+.puzzle-id .pi-accent{ color:var(--clay-dark); }
+
+/* ── Stage (page container) ───────────────────────────────────── */
+.stage{ max-width:640px; margin:0 auto; padding:26px 16px 64px; }
+.stage.wide{ max-width:1140px; }
+.stage.narrow{ max-width:480px; }
+
+/* ── Cards ────────────────────────────────────────────────────── */
+.card{
+  background:var(--card);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-card);
+  padding:24px;
+}
+.card.surface{ background:var(--surface); box-shadow:var(--shadow-raise); }
+
+/* ── How-to note ──────────────────────────────────────────────── */
+/* Retired: the play screens lead with the board; rules live in the
+   rules modal one tap away ("How to play" ghost link). */
+
+/* ── Buttons — physical, pressable ────────────────────────────── */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  font-family:var(--font-body); font-weight:700; font-size:15px;
+  color:var(--ink-soft); background:var(--surface);
+  border:0; border-radius:var(--radius-pill);
+  padding:12px 26px; min-height:48px; cursor:pointer;
+  text-decoration:none;
+  box-shadow:var(--shadow-btn);
+  transition:transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+.btn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:var(--shadow-btn-hover); }
+.btn:active:not(:disabled){ transform:translateY(3px); box-shadow:var(--shadow-btn-press); }
+.btn:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+.btn:disabled{ opacity:.45; cursor:default; transform:none; box-shadow:var(--shadow-btn); }
+.btn-butter{ background:var(--butter); box-shadow:0 4px 0 var(--butter-dark), 0 7px 14px rgba(59,50,44,.12); }
+.btn-butter:hover:not(:disabled){ box-shadow:0 5px 0 var(--butter-dark), 0 9px 18px rgba(59,50,44,.14); }
+.btn-butter:active:not(:disabled){ box-shadow:0 1px 0 var(--butter-dark), 0 3px 7px rgba(59,50,44,.10); }
+/* Reserved for destructive-leaning confirms; no current screen uses it —
+   Restart was demoted to a quiet ghost link (see .controls). */
+.btn-clay{ background:var(--clay-dark); color:#FFF6EC; box-shadow:0 4px 0 #8A4527, 0 7px 14px rgba(59,50,44,.12); }
+.btn-clay:hover:not(:disabled){ box-shadow:0 5px 0 #8A4527, 0 9px 18px rgba(59,50,44,.14); }
+.btn-clay:active:not(:disabled){ box-shadow:0 1px 0 #8A4527, 0 3px 7px rgba(59,50,44,.10); }
+.btn-sage{ background:var(--sage-dark); color:#FBFDF9; box-shadow:0 4px 0 #4C6647, 0 7px 14px rgba(59,50,44,.12); }
+.btn-sage:hover:not(:disabled){ box-shadow:0 5px 0 #4C6647, 0 9px 18px rgba(59,50,44,.14); }
+.btn-sage:active:not(:disabled){ box-shadow:0 1px 0 #4C6647, 0 3px 7px rgba(59,50,44,.10); }
+.btn-sm{ font-size:13.5px; padding:9px 20px; min-height:44px; }
+
+/* ghost link — quiet text action */
+.ghostlink{
+  display:inline-block; background:none; border:0; padding:8px 4px;
+  font-family:var(--font-body); font-weight:700; font-size:13px;
+  letter-spacing:.06em; text-transform:uppercase;
+  color:var(--ink-2); cursor:pointer; text-decoration:none;
+  border-bottom:2px solid transparent;
+}
+.ghostlink:hover{ color:var(--ink); border-bottom-color:var(--butter-dark); }
+.ghostlink:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+
+/* ── Form inputs ──────────────────────────────────────────────── */
+.field{ display:flex; flex-direction:column; gap:8px; }
+.field label{
+  font-family:var(--font-mono); font-weight:700;
+  font-size:var(--text-xs); letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-3);
+}
+.input{
+  width:100%;
+  background:var(--surface);
+  border:1.5px solid rgba(59,50,44,.18);
+  border-radius:var(--radius-sm);
+  padding:14px 18px;
+  font-size:16px; color:var(--ink);
+  font-family:var(--font-body);
+  box-shadow:var(--shadow-well);
+}
+.input::placeholder{ color:var(--ink-3); }
+.input:focus{ outline:none; border-color:var(--clay); }
+.input:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+.input[aria-invalid="true"]{ border-color:var(--error); }
+.field-error{
+  display:flex; align-items:center; gap:8px;
+  font-size:14px; color:var(--error);
+}
+.field-error::before{
+  content:""; width:6px; height:6px; border-radius:50%;
+  background:var(--error); flex:none;
+}
+.field-hint{
+  font-family:var(--font-mono); font-size:var(--text-xs);
+  letter-spacing:.1em; color:var(--ink-3); text-align:right;
 }
 
-/* ---------- SEMANTIC TOKENS — DARK (Ink) ---------- */
-.dark, [data-theme="dark"] {
-  --bg:            var(--night-950);
-  --bg-sunken:     var(--night-925);
-  --surface:       var(--night-850);
-  --surface-raised:var(--night-800);
-  --fg-1:          var(--dust-100);
-  --fg-2:          var(--dust-300);
-  --fg-3:          var(--dust-400);
-  --hairline:      rgba(233, 223, 205, 0.15);
-  --hairline-2:    rgba(233, 223, 205, 0.28);
+/* ── Segmented switch (mode toggles) ──────────────────────────── */
+.seg-group{ display:inline-flex; width:fit-content; gap:4px; background:var(--card); border-radius:var(--radius-pill); padding:4px; box-shadow:var(--shadow-chip); }
+.seg{
+  font-family:var(--font-body); font-weight:700; font-size:13px;
+  color:var(--ink-2); background:transparent;
+  border:0; border-radius:var(--radius-pill);
+  padding:9px 16px; min-height:44px; cursor:pointer;
+  transition:background-color var(--dur-med) ease, color var(--dur-med) ease;
+}
+.seg:hover:not([aria-pressed="true"]){ background:var(--butter); color:var(--ink); }
+.seg[aria-pressed="true"]{ background:var(--ink); color:var(--paper); }
+.seg:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
 
-  --accent:        var(--amber-ink);
-  --accent-strong: var(--amber-ink-s);
-  --accent-tint:   rgba(232, 112, 58, 0.16);
-  --on-accent:     #1B1410;
-  --accent-text:   var(--amber-ink); /* already 6.04:1 on dark --bg — no separate value needed */
+/* ── The board object (shared by play, tutorial, win keepsake) ── */
+.board-card{
+  background:var(--surface);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow-raise);
+  padding:16px;
+}
+.board{
+  display:grid; grid-template-columns:repeat(6, 1fr);
+  gap:9px; aspect-ratio:1;
+}
+.board.cols-4{ grid-template-columns:repeat(4, 1fr); }
+.cellwrap{
+  position:relative; min-width:0;
+  background:var(--surface);
+  border:1px solid rgba(59,50,44,.06);
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow-well);
+}
+.cellwrap.given{
+  background:var(--butter);
+  box-shadow:var(--shadow-well-given);
+}
+.cell{
+  width:100%; height:100%; min-width:44px; min-height:44px;
+  display:grid; place-items:center;
+  background:transparent; border:0; padding:0;
+  cursor:pointer; color:var(--ink-soft);
+}
+.cellwrap.given .cell{ cursor:default; }
+.cell svg{
+  width:62%; height:auto; display:block;
+  filter:var(--shadow-token);
+}
+.cellwrap.err{ outline:3px solid var(--error); outline-offset:2px; }
+.cell:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
 
-  --symbol-a:   var(--amber-ink);     /* broad hollow ring */
-  --symbol-b:   var(--teal-ink);      /* finer hollow ring */
+/* edge bumps — molded tabs in the gaps */
+.edge{
+  position:absolute; z-index:2;
+  min-width:22px; height:22px; padding:0 4px;
+  display:grid; place-items:center;
+  background:var(--surface); border-radius:var(--radius-pill);
+  box-shadow:0 2px 5px rgba(59,50,44,.25);
+  font-family:var(--font-body); font-weight:700; font-size:13px; line-height:1;
+  pointer-events:none;
+}
+.edge.h{ right:0; top:50%; transform:translate(50%,-50%); }
+.edge.v{ bottom:0; left:50%; transform:translate(-50%,50%); }
+.edge.eq{ color:var(--clay-dark); }
+.edge.ne{ color:var(--sage-dark); }
 
-  --plate:      rgba(233, 223, 205, 0.06);
-  --hover:      rgba(233, 223, 205, 0.05);
-  --err:        #D9553B;
+/* status line under the board */
+.status{
+  min-height:24px; margin:20px 0 0; text-align:center;
+  font-family:var(--font-body); font-weight:700; font-size:14px; color:var(--ink-2);
+}
+.status.err{ color:var(--error); }
 
-  --correct:       var(--correct-d);
-  --correct-tint:  var(--correct-tint-d);
-  --wrong:         var(--wrong-d);
-  --wrong-tint:    var(--wrong-tint-d);
+/* controls row — Undo/Hint carry the row; Restart is a quiet ghost
+   link beside them (demoted: destructive, least-wanted action) */
+.controls{ display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; }
 
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
-  --shadow-md: 0 6px 20px -8px rgba(0,0,0,0.55);
-  --shadow-lg: 0 22px 56px -16px rgba(0,0,0,0.65);
-  --shadow-cell: 0 1px 0 rgba(0,0,0,0.4), 0 2px 8px -4px rgba(0,0,0,0.5);
-
-  color-scheme: dark;
+/* solved: tokens press into their wells */
+.board.solved .cell svg{ animation:press var(--dur-slow) var(--ease-out) both; animation-delay:calc(var(--i, 0) * 30ms); }
+@keyframes press{
+  0%{ transform:scale(1.18); }
+  100%{ transform:scale(1); }
 }
 
-/* ============================================================
-   TYPE — three families:
-   serif = Newsreader (italic display headlines)
-   sans  = Instrument Sans (body / UI)
-   mono  = Spline Sans Mono (labels, kickers, timer)
-   The --font-* vars are also set by next/font on <html>; these
-   provide named fallbacks for the design-package preview.
-   ============================================================ */
-:root {
-  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-sans:  'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-  --font-mono:  'Spline Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-num:   var(--font-mono); /* tabular numeric display */
+/* ── Win panel ────────────────────────────────────────────────── */
+.win{
+  margin:30px auto 0; max-width:520px;
+  background:var(--surface);
+  border-radius:26px;
+  box-shadow:var(--shadow-raise);
+  padding:30px 24px 26px; text-align:center;
+}
+.win-title{
+  font-family:var(--font-display); font-weight:600; font-size:36px;
+  margin:0; line-height:1.15; color:var(--ink-soft);
+  font-variation-settings:'SOFT' 100, 'WONK' 1;
+}
+.win-title:focus{ outline:none; }
+.win-time{ font-weight:700; font-size:17px; margin:10px 0 0; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+.win-note{ font-size:14px; color:var(--ink-2); margin:12px 0 22px; }
 
-  /* Fluid display sizes (min, preferred, max) matching the prototype */
-  --text-jumbo:   clamp(5rem, 13vw, 9.375rem);  /* win time, big stat numbers */
-  --text-hero:    clamp(3.625rem, 8.5vw, 7.25rem); /* home headline */
-  --text-display: clamp(2.5rem, 6vw, 4rem);      /* section headlines */
-  --text-h1:      2.25rem;
-  --text-h2:      1.625rem;
-  --text-h3:      1.25rem;
-  --text-body:    1rem;
-  --text-small:   0.875rem;
-  --text-label:   0.75rem;  /* mono tracked labels / kickers */
-  --text-timer:   clamp(3.25rem, 6vw, 4.75rem); /* play-screen timer */
+/* ── Logo — LOCKED: the split square ──────────────────────────────
+   The board itself, halved: left tile clay with a cream cross, right
+   tile sage with a cream ring, an 8-unit gap between them (the cut).
+   Carries the "halve" meaning; in-game X/O symbols carry recognition.
+   Canonical markup (100×100 viewBox) — copy verbatim into every masthead:
 
-  --leading-tight: 0.92;
-  --leading-snug:  1.2;
-  --leading-normal:1.5;
+   <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+     <path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/>
+     <g stroke="#FAF8F1" stroke-width="9" stroke-linecap="round">
+       <path d="M18 41 L36 59"/><path d="M36 41 L18 59"/>
+     </g>
+     <path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/>
+     <circle cx="73" cy="50" r="12" fill="none" stroke="#FAF8F1" stroke-width="9"/>
+   </svg>
 
-  --tracking-tight: -0.02em;
-  --tracking-snug:  -0.01em;
-  --tracking-label:  0.18em;  /* mono kickers are widely tracked */
-}
+   Favicon / 16–24px: the two tile paths only, no glyphs (X/O turn to
+   mush at that size) — two solid halves, clay and sage. */
 
-/* ---------- Ready-to-use semantic type classes ---------- */
-.display, .hero, .h1, .h2, .h3, .p, .small, .label, .kicker, .timer {
-  color: var(--fg-1);
-  margin: 0;
+/* ── Modal (rules sheet, dialogs) ───────────────────────────────── */
+.modal{
+  border:0; padding:0; background:transparent; max-width:min(460px, calc(100vw - 48px));
+  width:100%; color:var(--ink);
 }
-/* Editorial display headings are Newsreader italic */
-.hero, .display, .h1, .h2 {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: var(--tracking-tight);
-  line-height: var(--leading-tight);
+.modal::backdrop{ background:rgba(27,26,23,.38); }
+.modal-card{
+  background:var(--surface); border-radius:var(--radius-xl);
+  box-shadow:var(--shadow-raise);
+  padding:clamp(26px, 4vw, 38px);
+  display:flex; flex-direction:column; gap:24px;
+  max-height:86dvh; overflow:auto;
 }
-.hero    { font-size: var(--text-hero); }
-.display { font-size: var(--text-display); }
-.h1      { font-size: var(--text-h1); }
-.h2      { font-size: var(--text-h2); letter-spacing: var(--tracking-snug); line-height: var(--leading-snug); }
-.h3 {
-  font-family: var(--font-sans);
-  font-size: var(--text-h3);
-  font-weight: 600;
-  line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-snug);
+.modal-head{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; }
+.modal-title{
+  font-family:var(--font-display); font-weight:600; font-size:32px;
+  margin:0; line-height:1.1; color:var(--ink-soft);
+  font-variation-settings:'SOFT' 100, 'WONK' 1;
 }
-.p {
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  font-weight: 400;
-  line-height: var(--leading-normal);
-  color: var(--fg-2);
+.rules-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:20px; }
+.rules-list li{ display:flex; gap:16px; align-items:baseline; }
+.rules-glyph{
+  font-family:var(--font-mono); font-weight:700; font-size:14px;
+  width:44px; flex:none; color:var(--clay-dark); text-align:center;
 }
-.small {
-  font-family: var(--font-sans);
-  font-size: var(--text-small);
-  font-weight: 400;
-  line-height: 1.45;
-  color: var(--fg-2);
-}
-/* Mono, uppercase, widely-tracked kicker/label */
-.label, .kicker {
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--fg-3);
-}
-.timer, .tnum {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-}
-.timer {
-  font-family: var(--font-mono);
-  font-size: var(--text-timer);
-  font-weight: 400;
-  letter-spacing: var(--tracking-tight);
-  line-height: 1;
+.rules-list p{ margin:0; font-size:15px; line-height:1.55; }
+.modal-note{
+  margin:0; font-size:14px; line-height:1.55; color:var(--ink-2);
+  border-top:1px solid rgba(59,50,44,.14); padding-top:18px;
 }
 
-/* ============================================================
-   SPACING — 8pt system
-   ============================================================ */
-:root {
-  --space-0: 0;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 40px;
-  --space-8: 48px;
-  --space-9: 64px;
-  --space-10: 80px;
-  --space-11: 96px;
+/* ── Streak band (home) ───────────────────────────────────────────
+   The streak number sits IN a small molded butter token — an object,
+   not an emoji. The token carries the number; the text beside it
+   reads "Day streak" so the number is never shown twice. */
+.streak-band{
+  display:flex; align-items:center; gap:16px;
+  background:var(--surface); border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-chip); padding:14px 16px; max-width:420px; width:100%;
+}
+.streak-token{
+  width:40px; height:40px; border-radius:50%; flex:none;
+  background:var(--butter); display:grid; place-items:center;
+  box-shadow:0 3px 0 var(--butter-dark), 0 5px 10px rgba(59,50,44,.12);
+  font-family:var(--font-display); font-weight:600; font-size:18px;
+  color:var(--ink-soft); line-height:1;
+  font-variant-numeric:tabular-nums;
+  font-variation-settings:'SOFT' 100, 'WONK' 1;
+}
+.streak-band .sb-main{ flex:1; min-width:0; }
+.sb-count{ font-size:15px; font-weight:700; color:var(--ink); }
+.sb-count .tnum{ color:var(--clay-dark); }
+.sb-sub{ font-size:12.5px; color:var(--ink-3); margin-top:1px; }
+.week-dots{ display:flex; gap:5px; flex:none; }
+.week-dots span{ width:7px; height:7px; border-radius:50%; background:rgba(59,50,44,.18); }
+.week-dots span.on{ background:var(--clay); }
+
+/* ── Record band (stats top) + shared stat type ────────────────────
+   One consolidated panel replaces the old scattered stat cards:
+   the streak hero on the left, the overall readouts on the right,
+   divided by hairlines — each number shown once in the top section.
+   Mobile-first: stacks (streak on top, readouts in a row below);
+   side-by-side from 861px up. */
+.record-band{
+  display:flex; flex-direction:column; gap:20px;
+  background:var(--surface); border-radius:var(--radius-xl);
+  box-shadow:var(--shadow-raise);
+  padding:clamp(24px, 4vw, 36px);
+  margin-bottom:44px;
+}
+.rb-streak{ display:flex; flex-direction:column; gap:14px; min-width:0; }
+.rb-streak-main{ display:flex; align-items:center; gap:clamp(16px, 3vw, 28px); flex-wrap:wrap; }
+.rb-streak-main .stat-label{ line-height:1.7; }
+.rb-note{ margin:0; font-size:14px; line-height:1.6; color:var(--ink-3); }
+.rb-stats{
+  display:flex; align-items:stretch; min-width:0;
+  border-top:1px solid rgba(59,50,44,.14); padding-top:20px;
+}
+.rb-stat{
+  flex:1 1 0; min-width:0;
+  display:flex; flex-direction:column; justify-content:center; gap:7px;
+  padding:0 clamp(10px, 2vw, 26px);
+}
+.rb-stat:first-child{ padding-left:0; }
+.rb-stat:last-child{ padding-right:0; }
+.rb-stat + .rb-stat{ border-left:1px solid rgba(59,50,44,.14); }
+.rb-stat .stat-label{ line-height:1.5; }
+@media (min-width:861px){
+  .record-band{ flex-direction:row; align-items:stretch; gap:clamp(20px, 3vw, 40px); }
+  .rb-streak{ flex:1 1 0; justify-content:center; }
+  .rb-stats{
+    flex:2 1 0;
+    border-top:0; padding-top:0;
+    border-left:1px solid rgba(59,50,44,.14);
+    padding-left:clamp(20px, 3vw, 40px);
+  }
+}
+@media (max-width:480px){
+  .rb-stat{ padding:0 8px; }
+  .rb-stat .stat-label{ font-size:10px; letter-spacing:.08em; }
+}
+.stat-value{
+  font-family:var(--font-mono); font-weight:700;
+  font-size:clamp(26px, 3.4vw, 32px); line-height:1;
+  font-variant-numeric:tabular-nums; color:var(--ink);
+}
+.stat-label{
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--ink-3);
+}
+.big-number{
+  font-family:var(--font-display); font-weight:600;
+  font-size:clamp(96px, 13vw, 150px); line-height:.85;
+  letter-spacing:-.03em; color:var(--clay-dark);
+  font-variant-numeric:tabular-nums;
+  font-variation-settings:'SOFT' 100, 'WONK' 1;
 }
 
-/* ============================================================
-   RADII
-   ============================================================ */
-:root {
-  --radius-sm:   6px;
-  --radius-md:   10px;
-  --radius-cell: 12px;   /* puzzle cell plate */
-  --radius-lg:   16px;
-  --radius-xl:   22px;   /* large cards / sheets / modals */
-  --radius-full: 999px;
+/* ── Archive calendar ───────────────────────────────────────────── */
+.cal-head{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:14px; }
+.cal-title{
+  font-family:var(--font-display); font-weight:600; font-size:22px; margin:0;
+  font-variation-settings:'SOFT' 100, 'WONK' 1;
+}
+.cal-nav{ display:flex; gap:10px; }
+.cal-arrow{
+  width:44px; height:44px; border-radius:50%; flex:none;
+  border:1.5px solid rgba(59,50,44,.20); background:var(--surface);
+  color:var(--ink-soft); font-size:16px; cursor:pointer;
+  display:grid; place-items:center;
+  transition:border-color var(--dur-med) ease, color var(--dur-med) ease;
+}
+.cal-arrow:hover:not(:disabled){ border-color:var(--clay); color:var(--clay-dark); }
+.cal-arrow:disabled{ opacity:.3; cursor:default; }
+.cal-arrow:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+.cal-weekdays, .cal-grid{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:8px; }
+.cal-weekdays{ margin-bottom:8px; }
+.cal-weekdays span{
+  text-align:center; font-family:var(--font-mono); font-size:11px;
+  letter-spacing:.14em; color:var(--ink-3);
+}
+.cal-day{
+  width:100%; aspect-ratio:1; border-radius:50%;
+  display:grid; place-items:center;
+  font-family:var(--font-mono); font-size:clamp(12px, 2.2vw, 14px);
+  font-variant-numeric:tabular-nums;
+  background:transparent; border:1.5px solid rgba(59,50,44,.16);
+  color:var(--ink); cursor:pointer; padding:0; text-decoration:none;
+  transition:transform var(--dur-med) ease, border-color var(--dur-med) ease;
+}
+.cal-day:hover{ transform:scale(1.08); border-color:var(--clay); }
+.cal-day:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+.cal-day.solved{ background:var(--clay); border-color:var(--clay); color:#FFF6EC; font-weight:700; }
+.cal-day.today{ border:2px solid var(--sage-dark); }
+.cal-day.today.solved{ box-shadow:0 0 0 3px var(--paper), 0 0 0 5px var(--sage-dark); }
+.cal-day.future{ opacity:.35; cursor:default; pointer-events:none; }
+.cal-day.blank{ visibility:hidden; }
+.legend{ display:flex; gap:22px; flex-wrap:wrap; margin:14px 0 0; }
+.legend-item{ display:flex; align-items:center; gap:10px; }
+.legend-item span:last-child{
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--ink-3);
+}
+.legend-dot{ width:14px; height:14px; border-radius:50%; flex:none; }
+.legend-dot.solved{ background:var(--clay); }
+.legend-dot.open{ border:1.5px solid rgba(59,50,44,.30); }
+.legend-dot.today{ border:2px solid var(--sage-dark); }
+
+/* ── Solve-time distribution (stats) ────────────────────────────── */
+.dist{ display:flex; flex-direction:column; gap:13px; }
+.dist-row{ display:flex; align-items:center; gap:14px; }
+.dist-label{
+  font-family:var(--font-mono); font-size:12px; color:var(--ink-3);
+  width:44px; flex:none; letter-spacing:.06em;
+}
+.dist-track{ flex:1; height:12px; display:flex; align-items:center; }
+.dist-fill{ height:12px; border-radius:999px; background:var(--clay); min-width:4px; }
+.dist-fill.zero{ background:rgba(59,50,44,.14); }
+.dist-count{
+  font-family:var(--font-mono); font-size:12px; width:24px;
+  text-align:right; flex:none; font-variant-numeric:tabular-nums; color:var(--ink-soft);
 }
 
-/* ============================================================
-   MOTION — tactile and confirming, never decorative.
-   ============================================================ */
-:root {
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-out-back: cubic-bezier(0.34, 1.56, 0.5, 1); /* symbol placement pop */
-  --ease-editorial: cubic-bezier(0.2, 0.8, 0.2, 1);  /* screen fade-up */
-  --dur-instant: 120ms;
-  --dur-fast:    160ms;
-  --dur-base:    220ms;
-  --dur-slow:    320ms;
+/* ── Solve-history heatmap (stats) ─────────────────────────────────
+   Full history at a glance, GitHub-contributions style: one column
+   per week (Mon–Sun rows), clay for solved days, sage ring for
+   today. Cells are generated from the same data as the archive.
+   FLUID CELLS: tracks are minmax(0, var(--hm-cell-max)) — cells fill
+   the card width, cap at --hm-cell-max, then the track group centers
+   (justify-content). Stats sets identical explicit tracks on the
+   months grid and the heatmap grid so labels stay aligned; static
+   demos rely on grid-auto-columns (same sizing) and keep the same
+   column count on both grids. */
+.heatmap-months{
+  display:grid; grid-auto-flow:column;
+  grid-auto-columns:minmax(0, var(--hm-cell-max)); gap:4px;
+  margin-bottom:8px; min-height:14px;
+  justify-content:center;
+}
+.heatmap-months span{
+  font-family:var(--font-mono); font-size:10px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ink-3); white-space:nowrap;
+}
+.heatmap{
+  display:grid; grid-auto-flow:column;
+  grid-template-rows:repeat(7, auto);
+  grid-auto-columns:minmax(0, var(--hm-cell-max)); gap:4px;
+  justify-content:center;
+}
+.hm-cell{
+  width:100%; aspect-ratio:1;
+  border-radius:clamp(4px, 22%, 9px);
+  background:rgba(59,50,44,.10);
+}
+.hm-cell.on{ background:var(--clay); }
+.hm-cell.today{ box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--sage-dark); }
+.hm-cell.blank{ visibility:hidden; }
+.hm-legend{
+  display:flex; align-items:center; justify-content:center; gap:6px; margin-top:12px;
+  font-family:var(--font-mono); font-size:10px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ink-3);
+}
+.hm-legend .hm-cell{ width:11px; height:11px; border-radius:3px; }
+
+/* ── Choice rows (practice difficulties) ────────────────────────── */
+.choice-list{ display:flex; flex-direction:column; gap:14px; }
+.choice{
+  display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+  width:100%; text-align:left; text-decoration:none; color:var(--ink);
+  background:var(--card); border:0; border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-card); padding:20px 24px; cursor:pointer;
+  transition:transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.choice:hover{ transform:translateY(-2px); box-shadow:var(--shadow-raise); }
+.choice:active{ transform:translateY(1px); box-shadow:var(--shadow-chip); }
+.choice:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+.choice-name{
+  font-family:var(--font-display); font-weight:600; font-size:24px;
+  font-variation-settings:'SOFT' 100, 'WONK' 1; min-width:110px;
+}
+.choice-desc{ flex:1; min-width:200px; font-size:14.5px; color:var(--ink-2); }
+.choice-action{
+  font-family:var(--font-mono); font-weight:700; font-size:11px;
+  letter-spacing:.16em; color:var(--clay-dark); white-space:nowrap;
 }
 
-/* ============================================================
-   BASE
-   ============================================================ */
-html { -webkit-text-size-adjust: 100%; }
-body {
-  font-family: var(--font-sans);
-  background: var(--bg);
-  color: var(--fg-1);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+/* ── Win keepsake mini-grid ─────────────────────────────────────── */
+.mini-grid{
+  display:grid; grid-template-columns:repeat(6, 1fr); gap:7px;
+  background:var(--surface); border-radius:var(--radius-md);
+  box-shadow:var(--shadow-chip); padding:14px;
 }
-::selection { background: rgba(232,112,58,0.35); color: var(--fg-1); }
+.mini-grid .mg-cell{ aspect-ratio:1; display:grid; place-items:center; }
+.mini-grid svg{ width:62%; height:auto; filter:var(--shadow-token); }
+/* Keepsake press-in: the same staggered press as the solved board.
+   Pages set --i per cell (0..35) for the diagonal cascade. */
+.mini-grid .mg-cell svg{
+  animation:press var(--dur-slow) var(--ease-out) both;
+  animation-delay:calc(var(--i, 0) * 30ms);
+}
+
+/* ── Message screen (not-found, errors) ────────────────────────── */
+.msg{
+  min-height:60dvh; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:18px;
+  text-align:center; padding:48px 24px;
+}
+.msg-title{
+  font-family:var(--font-display); font-weight:600;
+  font-size:clamp(34px, 5vw, 48px); margin:0; line-height:1.1;
+  color:var(--ink-soft); font-variation-settings:'SOFT' 100, 'WONK' 1;
+}
+.msg-body{ margin:0; font-size:16px; line-height:1.6; color:var(--ink-2); max-width:44ch; }
+.msg-actions{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+
+/* ── Avatar (signed-in nav) ─────────────────────────────────────── */
+.avatar{
+  width:36px; height:36px; border-radius:50%; flex:none;
+  background:var(--sage-dark); color:#FBFDF9;
+  display:grid; place-items:center;
+  font-family:var(--font-body); font-weight:700; font-size:15px;
+  text-decoration:none; box-shadow:var(--shadow-chip);
+}
+
+/* ── Account menu (signed-in nav) ──────────────────────────────────
+   A <details class="account"> wraps the avatar <summary> and the
+   menu, so it opens without JavaScript. Stats + Sign out live here.
+   Canonical markup:
+
+   <details class="account">
+     <summary class="avatar" aria-label="Account menu">D</summary>
+     <div class="account-menu">
+       <a href="stats.html">Stats</a>
+       <div class="am-sep"></div>
+       <a href="auth.html">Sign out</a>
+     </div>
+   </details> */
+.account{ position:relative; }
+.account > summary{ list-style:none; cursor:pointer; }
+.account > summary::-webkit-details-marker{ display:none; }
+.account > summary:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radius:50%; }
+.account-menu{
+  position:absolute; right:0; top:calc(100% + 10px); z-index:40;
+  min-width:184px; padding:8px;
+  background:var(--surface); border-radius:var(--radius-md);
+  box-shadow:var(--shadow-raise);
+  display:flex; flex-direction:column; gap:2px;
+}
+.account-menu a{
+  display:block; padding:10px 14px; border-radius:var(--radius-sm);
+  font-weight:700; font-size:14px; color:var(--ink-2); text-decoration:none;
+}
+.account-menu a:hover{ background:var(--card); color:var(--ink); }
+.account-menu a[aria-current="page"]{ color:var(--ink); background:var(--card); }
+.account-menu a:focus-visible{ outline:3px solid var(--focus); outline-offset:-1px; }
+.am-sep{ height:1px; margin:6px 8px; background:rgba(59,50,44,.12); }
+
+/* ── Countdown / mono data line ─────────────────────────────────── */
+.countdown{
+  font-family:var(--font-mono); font-size:12px; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--ink-3);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ── Colophon ─────────────────────────────────────────────────── */
+.colophon{
+  margin-top:44px; text-align:center;
+  font-family:var(--font-mono); font-size:var(--text-xs); letter-spacing:.14em;
+  text-transform:uppercase; color:var(--ink-3);
+}
+
+/* ── Responsive + motion preferences ────────────────────────────
+   Breakpoint system, shared by every screen:
+   · ≤480px    mobile — single column, tightened masthead
+   · 481–860px tablet — single column; two-column layouts stack
+   · ≥861px    desktop — two-column layouts side by side
+   Page-level layouts (stats, archive, practice, home, win, auth,
+   tutorial) implement this in their own <style> blocks. */
+@media (max-width:480px){
+  .masthead-inner{ padding:16px 14px 14px; }
+  .masthead-row{ gap:10px; }
+  .brand{ gap:10px; }
+  .brand svg{ width:38px; height:38px; }
+  .sitenav{ gap:12px; }
+  .sitenav a{ font-size:13px; padding:6px 0; }
+  .sitenav .nav-cta{ padding:8px 14px; }
+  .stage{ padding:20px 12px 48px; }
+  .board-card{ padding:12px; border-radius:var(--radius-lg); }
+  .cellwrap{ border-radius:var(--radius-sm); }
+  .wordmark{ font-size:28px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .board.solved .cell svg{ animation:none; }
+  .mini-grid .mg-cell svg{ animation:none; }
+  .btn, .seg, .ghostlink, .sitenav a{ transition:none; }
+  .btn:hover:not(:disabled), .btn:active:not(:disabled){ transform:none; }
+}

@@ -2,7 +2,7 @@
   "name": "@parity/design",
   "version": "0.0.0",
   "private": true,
-  "description": "Parity design tokens (color/type/space/radius/shadow) + brand assets. Single source of truth for styling.",
+  "description": "Halve design tokens \u2014 Soft toy direction. Single source of truth for styling (CSS custom properties + TS/JSON mirrors) and brand assets.",
   "type": "module",
   "exports": {
     ".": {
@@ -10,12 +10,14 @@
       "import": "./dist/index.js"
     },
     "./tokens.css": "./styles/tokens.css",
+    "./tokens.json": "./tokens.json",
     "./assets/*": "./assets/*"
   },
   "files": [
     "dist",
     "styles",
-    "assets"
+    "assets",
+    "tokens.json"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

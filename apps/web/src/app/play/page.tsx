@@ -1,7 +1,7 @@
 import { generateDaily } from "@parity/engine";
 import type { Difficulty } from "@parity/engine";
 import { createClient } from "@/lib/supabase/server";
-import { getPublicPuzzleByDate } from "@/lib/puzzle-data.server";
+import { getPublicPuzzleByDate, getPublicPuzzleDayNumber } from "@/lib/puzzle-data.server";
 import { getLocalToday } from "@/lib/local-date.server";
 import { parseGridSpec } from "@/lib/grid-spec";
 import { BoardScreen } from "@/components/board/BoardScreen";
@@ -18,16 +18,23 @@ export default async function PlayPage() {
   const today = await measureServer("/play", "local-date", () => getLocalToday());
 
   let puzzleId: string | undefined;
+  let dayNo: number | undefined;
+  let isAuthenticated = false;
+  let displayName: string | undefined;
   let puzzle: ReturnType<typeof generateDaily>["puzzle"] | undefined;
   let initialSolveDurationMs: number | undefined;
   let initialSolveUsedHint = false;
 
   try {
     const supabase = await measureServer("/play", "create-supabase-client", () => createClient());
-    const [data, { data: { user } }] = await Promise.all([
+    const [data, count, { data: { user } }] = await Promise.all([
       measureServer("/play", "public-puzzle-cache", () => getPublicPuzzleByDate(today)),
+      measureServer("/play", "day-number-cache", () => getPublicPuzzleDayNumber(today)),
       measureServer("/play", "auth.getUser", () => supabase.auth.getUser()),
     ]);
+    dayNo = count;
+    isAuthenticated = !!user;
+    displayName = user?.email ?? undefined;
 
     if (data) {
       const spec = parseGridSpec(data.grid_spec);
@@ -88,9 +95,12 @@ export default async function PlayPage() {
       kind="daily"
       date={today}
       backHref="/"
+      dayNo={dayNo}
       isOffline={!puzzleId}
       initialSolveDurationMs={initialSolveDurationMs}
       initialSolveUsedHint={initialSolveUsedHint}
+      isAuthenticated={isAuthenticated}
+      displayName={displayName}
     />
   );
 }

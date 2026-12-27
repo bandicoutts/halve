@@ -5,39 +5,63 @@ import { SiteHeader } from "@/components/ui/SiteHeader";
 import { RulesModal } from "@/components/screens/RulesModal";
 import { GhostLink } from "@/components/ui/GhostLink";
 import { Button } from "@/components/ui/Button";
+import { Colophon } from "@/components/ui/Colophon";
+import { SymbolA } from "@/components/symbols/SymbolA";
+import { SymbolB } from "@/components/symbols/SymbolB";
 import { formatDuration } from "@/lib/format";
 import styles from "./HomeScreen.module.css";
 
-// An illustrative board, independent of today's puzzle so it never reveals clues.
-const EXAMPLE = [
+// Example board from the approved home mockup (independent of today's puzzle).
+const EXAMPLE: (0 | 1 | null)[][] = [
   [0, 1, 1, 0, 0, 1],
   [1, null, 1, 1, null, 0],
   [null, 0, null, null, 1, null],
-  [0, null, 1, null, null, 1],
-  [null, 1, null, 0, null, null],
-  [1, null, 0, null, 1, 0],
+  [0, null, 1, null, null, 0],
+  [null, 1, null, 0, null, 1],
+  [0, null, null, null, null, null],
 ];
 
+const PREVIEW_EDGES: Record<number, { orientation: "h" | "v"; kind: "eq" | "ne" }> = {
+  0: { orientation: "h", kind: "ne" },
+  3: { orientation: "v", kind: "ne" },
+  8: { orientation: "h", kind: "eq" },
+};
+
 function PuzzlePreview() {
+  let index = 0;
   return (
     <figure className={styles.preview}>
-      <svg viewBox="0 0 360 360" role="img" aria-label="Example six by six puzzle with amber rings, teal rings and empty cells. The top row has three of each symbol." className={styles.board}>
-        <path d="M0 0H360V360H0Z M60 0V360 M120 0V360 M180 0V360 M240 0V360 M300 0V360 M0 60H360 M0 120H360 M0 180H360 M0 240H360 M0 300H360" fill="none" stroke="var(--hairline)" />
-        {EXAMPLE.flatMap((row, r) => row.map((value, c) => value === null ? null : (
-          value === 0
-            ? <circle key={`${r}-${c}`} cx={c * 60 + 30} cy={r * 60 + 30} r={10.75} fill="none" stroke="var(--symbol-a)" strokeWidth={6.7} />
-            : <circle key={`${r}-${c}`} cx={c * 60 + 30} cy={r * 60 + 30} r={12} fill="none" stroke="var(--symbol-b)" strokeWidth={4.2} />
-        )))}
-        <g className={styles.edge}>
-          <rect x={110} y={20} width={20} height={20} rx={10} />
-          <text x={120} y={30}>=</text>
-          <rect x={260} y={170} width={20} height={20} rx={10} />
-          <text x={270} y={180}>≠</text>
-        </g>
-      </svg>
-      <figcaption className={styles.caption}>
-        <span className={styles.eyebrow}>An example board</span>
-        <span>Three amber rings. Three teal rings.<br />Every row and column.</span>
+      <div
+        className={styles.previewBoard}
+        role="img"
+        aria-label="Example six by six puzzle with clay crosses, sage rings, empty cells and edge signs"
+      >
+        {EXAMPLE.flatMap((row, r) =>
+          row.map((value, c) => {
+            const i = index++;
+            const edge = PREVIEW_EDGES[i];
+            return (
+              <span key={`${r}-${c}`} className={styles.previewCell}>
+                {value === 0 ? <SymbolA /> : value === 1 ? <SymbolB /> : null}
+                {edge && (
+                  <span aria-hidden="true" className={`edge ${edge.orientation} ${edge.kind}`}>
+                    {edge.kind === "eq" ? "=" : "≠"}
+                  </span>
+                )}
+              </span>
+            );
+          })
+        )}
+      </div>
+      <figcaption className={styles.previewCap}>
+        <span className="kicker">An example board</span>
+        Three crosses. Three rings.
+        <br />
+        Every row and column.
+        <span className={styles.capSigns}>
+          Edge signs: <strong className={styles.capEq}>=</strong> same ·{" "}
+          <strong className={styles.capNe}>≠</strong> different
+        </span>
       </figcaption>
     </figure>
   );
@@ -46,8 +70,7 @@ function PuzzlePreview() {
 interface HomeScreenProps {
   difficulty?: string | undefined;
   puzzleNumber?: number | undefined;
-  /** Pre-formatted "today" label, computed server-side from getLocalToday() so
-   *  the client never renders `new Date()` (avoids hydration mismatch — NXT-1). */
+  /** Pre-formatted "today" label, computed server-side from getLocalToday(). */
   todayLabel?: string | undefined;
   fetchError?: boolean | undefined;
   isAuthenticated?: boolean | undefined;
@@ -76,47 +99,66 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const [showRules, setShowRules] = useState(false);
 
-  const kicker = [todayLabel, difficulty ?? "Medium", puzzleNumber !== undefined ? `NO. ${puzzleNumber}` : null]
+  const kicker = [todayLabel, difficulty ?? "Medium", puzzleNumber !== undefined ? `No. ${puzzleNumber}` : null]
     .filter(Boolean)
-    .join(" · ")
-    .toUpperCase();
+    .join(" · ");
 
   return (
     <div className={styles.screen}>
       <SiteHeader isAuthenticated={isAuthenticated} displayName={displayName} />
-      <section className={styles.hero}>
-        <div className={styles.copy}>
-          <p className={styles.eyebrow}>{kicker}</p>
-          <h1 className={styles.title}>Today&rsquo;s<br />puzzle.</h1>
-          {fetchError ? (
-            <>
-              <p className={styles.description}>Today&rsquo;s puzzle is unavailable. Try again shortly.</p>
-              <div><Button onClick={() => window.location.reload()}>Try again</Button></div>
-            </>
-          ) : (
-            <>
-              <p className={styles.description}>
-                {solvedToday
-                  ? "You’re done for today. Come back tomorrow for a new puzzle."
-                  : "A daily 6×6 puzzle. Balance amber and teal rings, follow the edge clues, and solve it by deduction."}
-              </p>
-              {solvedToday && (
-                <p className={styles.solved}>
-                  {solveDurationMs !== undefined
-                    ? <>Solved today in <span className="tnum">{formatDuration(solveDurationMs)}</span>.</>
-                    : "Today’s puzzle is complete."}
+      <div className="stage wide">
+        <section className={styles.hero}>
+          <div className={styles.copy}>
+            <p className="kicker">{kicker}</p>
+            <h1 className={styles.title}>
+              Today&rsquo;s
+              <br />
+              puzzle.
+            </h1>
+            {fetchError ? (
+              <>
+                <p className={styles.description}>
+                  Today&rsquo;s puzzle is unavailable. Try again shortly.
                 </p>
-              )}
-              <div className={styles.actions}>
-                <Button href="/play">{solvedToday ? "Review your solve" : "Play today"}</Button>
-                <GhostLink onClick={() => setShowRules(true)}>HOW TO PLAY</GhostLink>
-              </div>
-              {streakBand}
-            </>
-          )}
-        </div>
-        <PuzzlePreview />
-      </section>
+                <div className={styles.actions}>
+                  <Button variant="butter" onClick={() => window.location.reload()}>
+                    Try again
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className={styles.description}>
+                  {solvedToday
+                    ? "You’re done for today. Come back tomorrow for a new puzzle."
+                    : "A daily 6×6 puzzle. Balance clay crosses and sage rings, follow the edge clues, and solve it by deduction."}
+                </p>
+                {solvedToday && (
+                  <p className={styles.solved}>
+                    {solveDurationMs !== undefined ? (
+                      <>
+                        Solved today in <span className="tnum">{formatDuration(solveDurationMs)}</span>.
+                      </>
+                    ) : (
+                      "Today’s puzzle is complete."
+                    )}
+                  </p>
+                )}
+                <div className={styles.actions}>
+                  <Button variant="butter" href="/play">
+                    {solvedToday ? "Review your solve" : "Play today"}
+                  </Button>
+                  <GhostLink onClick={() => setShowRules(true)}>How to play</GhostLink>
+                </div>
+                {streakBand}
+                {isAuthenticated && <GhostLink href="/stats">See your stats →</GhostLink>}
+              </>
+            )}
+          </div>
+          <PuzzlePreview />
+        </section>
+        <Colophon />
+      </div>
       <RulesModal open={showRules} onClose={() => setShowRules(false)} />
     </div>
   );

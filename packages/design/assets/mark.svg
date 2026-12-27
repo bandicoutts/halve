@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Halve split-ring mark">
-  <path d="M50 8 A42 42 0 0 0 50 92 L50 72 A22 22 0 0 1 50 28 Z" fill="#DE5F27"/>
-  <path d="M50 8 A42 42 0 0 1 50 92 L50 72 A22 22 0 0 0 50 28 Z" fill="#1E9C8F"/>
-  <path d="M50 8V28 M50 72V92" fill="none" stroke="#F5F0E6" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">
+  <path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/>
+  <g stroke="#FAF8F1" stroke-width="9" stroke-linecap="round">
+    <path d="M18 41 L36 59"/><path d="M36 41 L18 59"/>
+  </g>
+  <path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/>
+  <circle cx="73" cy="50" r="12" fill="none" stroke="#FAF8F1" stroke-width="9"/>
 </svg>

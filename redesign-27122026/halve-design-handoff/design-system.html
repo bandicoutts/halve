@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halve — Soft toy design system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Karla:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Page-specific: the reference sheet layout. Components come from tokens.css. */
+.ds-section{ margin-top:48px; }
+.ds-section > h2{
+  font-family:var(--font-display); font-weight:600; font-size:24px;
+  margin:0 0 4px; font-variation-settings:'SOFT' 100, 'WONK' 1;
+}
+.ds-section > p{ margin:0 0 20px; color:var(--ink-2); font-size:14.5px; max-width:65ch; }
+.ds-grid{ display:grid; gap:16px; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); }
+.ds-swatch{
+  border-radius:var(--radius-md); overflow:hidden;
+  box-shadow:var(--shadow-card); background:var(--card);
+}
+.ds-swatch .color{ height:72px; }
+.ds-swatch .meta{ padding:10px 12px; }
+.ds-swatch .name{ font-weight:700; font-size:13px; }
+.ds-swatch .val{ font-family:var(--font-mono); font-size:11px; color:var(--ink-3); }
+.ds-row{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin:14px 0; }
+.ds-label{
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ink-3); width:110px; flex:none;
+}
+.ds-type-row{ display:flex; align-items:baseline; gap:20px; padding:14px 0; border-bottom:1px solid rgba(59,50,44,.10); flex-wrap:wrap; }
+.ds-type-row:last-child{ border-bottom:0; }
+.ds-type-meta{ font-family:var(--font-mono); font-size:11px; color:var(--ink-3); width:180px; flex:none; }
+.ds-board-demo{ max-width:340px; }
+.ds-token-row{ display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+.ds-token{ display:flex; flex-direction:column; align-items:center; gap:8px; }
+.ds-token svg{ width:56px; height:56px; filter:var(--shadow-token); }
+.ds-token span{ font-family:var(--font-mono); font-size:11px; color:var(--ink-3); }
+.ds-well-row{ display:flex; gap:14px; flex-wrap:wrap; }
+.ds-well{
+  width:64px; height:64px; border-radius:var(--radius-md);
+  background:var(--surface); box-shadow:var(--shadow-well);
+  display:grid; place-items:center; position:relative;
+}
+.ds-well.given{ background:var(--butter); box-shadow:var(--shadow-well-given); }
+.ds-well.err{ outline:3px solid var(--error); outline-offset:2px; }
+.ds-well svg{ width:62%; height:auto; filter:var(--shadow-token); }
+.ds-edge-demo{ position:relative; width:64px; height:64px; }
+.ds-note{
+  background:var(--card); border-radius:var(--radius-md);
+  padding:14px 18px; font-size:14px; color:var(--ink-2);
+  box-shadow:var(--shadow-chip); margin-top:16px; max-width:65ch;
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner wide">
+    <div class="masthead-row">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" focusable="false"><path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/><g stroke="#FAF8F1" stroke-width="9" stroke-linecap="round"><path d="M18 41 L36 59"/><path d="M36 41 L18 59"/></g><path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/><circle cx="73" cy="50" r="12" fill="none" stroke="#FAF8F1" stroke-width="9"/></svg>
+        <h1 class="wordmark">halve</h1>
+      </a>
+      <a class="backlink" href="index.html">&#8592; All screens</a>
+    </div>
+  </div>
+</header>
+
+<main class="stage wide">
+  <p class="kicker" style="margin-bottom:20px;">Design system &middot; Soft toy, locked direction &middot; v2</p>
+
+  <section class="ds-section">
+    <h2>Color</h2>
+    <p>Every value lives in <strong>tokens.css</strong> as a CSS variable and in <strong>tokens.json</strong> for porting. Change it once; every screen follows.</p>
+    <div class="ds-grid">
+      <div class="ds-swatch"><div class="color" style="background:#ECEDE6"></div><div class="meta"><div class="name">Paper</div><div class="val">#ECEDE6</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#F7F6EF"></div><div class="meta"><div class="name">Card</div><div class="val">#F7F6EF</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#FAF8F1"></div><div class="meta"><div class="name">Surface</div><div class="val">#FAF8F1</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#1B1A17"></div><div class="meta"><div class="name">Ink</div><div class="val">#1B1A17</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#3B322C"></div><div class="meta"><div class="name">Ink soft</div><div class="val">#3B322C</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#5B584E"></div><div class="meta"><div class="name">Ink 2</div><div class="val">#5B584E</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#C96F4A"></div><div class="meta"><div class="name">Clay</div><div class="val">#C96F4A</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#A85A38"></div><div class="meta"><div class="name">Clay dark</div><div class="val">#A85A38</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#E49B77"></div><div class="meta"><div class="name">Clay light</div><div class="val">#E49B77</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#7D9B76"></div><div class="meta"><div class="name">Sage</div><div class="val">#7D9B76</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#5F7D59"></div><div class="meta"><div class="name">Sage dark</div><div class="val">#5F7D59</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#A3BC9A"></div><div class="meta"><div class="name">Sage light</div><div class="val">#A3BC9A</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#F0D48A"></div><div class="meta"><div class="name">Butter</div><div class="val">#F0D48A</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#D9B96A"></div><div class="meta"><div class="name">Butter dark</div><div class="val">#D9B96A</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#B3402E"></div><div class="meta"><div class="name">Error</div><div class="val">#B3402E</div></div></div>
+      <div class="ds-swatch"><div class="color" style="background:#1B1A17"></div><div class="meta"><div class="name">Focus</div><div class="val">#1B1A17</div></div></div>
+    </div>
+    <p class="ds-note">Roles: <strong>clay</strong> is symbol A (cross) and the <strong>=</strong> clue ink; <strong>sage</strong> is symbol B (ring) and the <strong>&ne;</strong> clue ink; <strong>butter</strong> marks given wells, the daily pill, and the hint button. Error red is reserved for rule violations — never decoration. The focus ring is warm ink (same as Ink): the only neutral dark that keeps 3:1+ contrast on every ground, with no cold blue in the palette.</p>
+  </section>
+
+  <section class="ds-section">
+    <h2>Type</h2>
+    <p>Fraunces (with its SOFT and WONK axes) for display, Karla for body and UI, Space Mono for labels and data.</p>
+    <div class="card">
+      <div class="ds-type-row">
+        <span class="ds-type-meta">Display / Fraunces 600<br>clamp(38–56px) · SOFT 100 WONK 1</span>
+        <span style="font-family:var(--font-display); font-weight:600; font-size:clamp(38px,6vw,56px); line-height:1; font-variation-settings:'SOFT' 100,'WONK' 1;">Today&rsquo;s puzzle.</span>
+      </div>
+      <div class="ds-type-row">
+        <span class="ds-type-meta">Wordmark / Fraunces 600<br>32px · SOFT 100 WONK 1</span>
+        <span class="wordmark">halve</span>
+      </div>
+      <div class="ds-type-row">
+        <span class="ds-type-meta">Heading / Fraunces 600<br>24px</span>
+        <span style="font-family:var(--font-display); font-weight:600; font-size:24px; font-variation-settings:'SOFT' 100,'WONK' 1;">Choose a difficulty.</span>
+      </div>
+      <div class="ds-type-row">
+        <span class="ds-type-meta">Body / Karla 400<br>16px · line-height 1.65</span>
+        <span style="max-width:46ch;">A daily 6&times;6 puzzle. Balance clay and sage pieces, follow the edge clues, and solve it by deduction.</span>
+      </div>
+      <div class="ds-type-row">
+        <span class="ds-type-meta">UI bold / Karla 700<br>15px · buttons, pills</span>
+        <span style="font-weight:700; font-size:15px;">Play today</span>
+      </div>
+      <div class="ds-type-row">
+        <span class="ds-type-meta">Label / Space Mono 700<br>11px · tracked uppercase</span>
+        <span class="kicker">Daily &middot; Medium &middot; No. 214</span>
+      </div>
+      <div class="ds-type-row">
+        <span class="ds-type-meta">Data / Space Mono<br>tabular numerals</span>
+        <span class="tnum" style="font-family:var(--font-mono); font-size:22px;">4:32</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Logo — the split square</h2>
+    <p><strong>Locked.</strong> The board itself, halved: a clay tile with a cream cross, a sage tile with a cream ring, and a gap between them — the cut that gives the game its name. The mark carries the &ldquo;halve&rdquo; meaning; the in-game X/O symbols carry only instant recognition. Canonical markup lives in <strong>tokens.css</strong>.</p>
+    <div class="ds-row">
+      <svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true" focusable="false"><path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/><g stroke="#FAF8F1" stroke-width="9" stroke-linecap="round"><path d="M18 41 L36 59"/><path d="M36 41 L18 59"/></g><path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/><circle cx="73" cy="50" r="12" fill="none" stroke="#FAF8F1" stroke-width="9"/></svg>
+      <svg viewBox="0 0 100 100" width="44" height="44" aria-hidden="true" focusable="false"><path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/><g stroke="#FAF8F1" stroke-width="9" stroke-linecap="round"><path d="M18 41 L36 59"/><path d="M36 41 L18 59"/></g><path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/><circle cx="73" cy="50" r="12" fill="none" stroke="#FAF8F1" stroke-width="9"/></svg>
+      <svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true" focusable="false"><path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/><path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/></svg>
+      <span class="ds-label">72 / 44 / 28px</span>
+    </div>
+    <p class="ds-note">At favicon size (16&ndash;24px) the X and O turn to mush, so the small variant simplifies to <strong>two solid halves</strong> — clay and sage, still unmistakably the split square.</p>
+  </section>
+
+  <section class="ds-section">
+    <h2>Symbols — X and O</h2>
+    <p>Flat matte pieces with a <strong>tight contact shadow</strong> — a 1&ndash;2px shadow directly beneath each piece, so tokens read as resting <em>in</em> their wells rather than floating above them. Depth lives in the tray, wells and buttons, not under 36 individual pieces. Clay cross, sage ring; distinguishable by shape alone — colorblind-safe and touch-distinct.</p>
+    <div class="ds-token-row">
+      <div class="ds-token">
+        <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg>
+        <span>Cross &middot; clay</span>
+      </div>
+      <div class="ds-token">
+        <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg>
+        <span>Ring &middot; sage</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Board pieces</h2>
+    <p>The molded tray, inset wells, and edge bumps. Wells are inset (pressed into the tray); tokens rest in them with a tight contact shadow.</p>
+    <div class="ds-well-row">
+      <div class="ds-well"><span class="ds-label" style="width:auto;">Empty</span></div>
+      <div class="ds-well given">
+        <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg>
+      </div>
+      <div class="ds-well">
+        <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg>
+      </div>
+      <div class="ds-well err">
+        <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg>
+      </div>
+      <div class="ds-edge-demo ds-well">
+        <span class="edge h eq" style="right:0; top:50%; transform:translate(50%,-50%);">=</span>
+        <span class="edge v ne" style="bottom:0; left:50%; transform:translate(-50%,50%);">&ne;</span>
+      </div>
+    </div>
+    <div class="ds-row" style="margin-top:14px;">
+      <span class="ds-label">States</span>
+      <span style="font-size:14px; color:var(--ink-2);">Empty well &middot; <strong>Given</strong> (butter well, piece stays put) &middot; Placed token &middot; <strong>Error</strong> (red outline) &middot; Edge bumps: <strong style="color:var(--clay-dark);">=</strong> same (clay) / <strong style="color:var(--sage-dark);">&ne;</strong> opposite (sage)</span>
+    </div>
+    <div class="ds-board-demo" style="margin-top:20px;">
+      <div class="board-card">
+        <div class="board" style="pointer-events:none;">
+          <div class="cellwrap given"><button class="cell" tabindex="-1" aria-label="given cross"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></button><span class="edge h eq" aria-hidden="true">=</span></div>
+          <div class="cellwrap"><button class="cell" tabindex="-1" aria-label="empty"></button></div>
+          <div class="cellwrap"><button class="cell" tabindex="-1" aria-label="placed ring"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></button></div>
+          <div class="cellwrap"><button class="cell" tabindex="-1" aria-label="empty"></button></div>
+          <div class="cellwrap err"><button class="cell" tabindex="-1" aria-label="error cross"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></button></div>
+          <div class="cellwrap given"><button class="cell" tabindex="-1" aria-label="given ring"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></button><span class="edge v ne" aria-hidden="true">&ne;</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Buttons</h2>
+    <p>Physical and pressable — they lift on hover and press down on click. Three finishes in use: default surface, butter (hint / primary gentle), sage (confirm / play again). Clay remains defined for destructive-leaning confirms, but no screen uses it: <strong>Restart was demoted to a quiet ghost link</strong> — the destructive, least-wanted action should not be the loudest button in the row.</p>
+    <div class="ds-row">
+      <button class="btn" type="button">Default</button>
+      <button class="btn btn-butter" type="button">Hint</button>
+      <button class="btn btn-sage" type="button">Play again</button>
+      <button class="btn" type="button" disabled>Disabled</button>
+    </div>
+    <div class="ds-row" style="align-items:center;">
+      <button class="btn" type="button">Undo</button>
+      <button class="btn btn-butter" type="button">Hint</button>
+      <button class="ghostlink" type="button">Restart</button>
+      <span class="ds-label">The play-screen controls row: two buttons carry it, Restart sits quiet beside them</span>
+    </div>
+    <div class="ds-row">
+      <button class="btn btn-sm" type="button">Small</button>
+      <button class="ghostlink" type="button">Ghost link</button>
+      <a class="backlink" href="#">&#8592; Back link</a>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Header — two modes</h2>
+    <p>One masthead component, two modes. <strong>Standard</strong> (every screen except play): brand + Practice + Archive + the account control. <strong>Focused</strong> (daily, past-date and practice play): brand + an exit link only — no navigation mid-solve, matching the shipped app. Stats lives in the account menu, not the top nav, with contextual entry points on home (the streak band) and the win screen.</p>
+    <div class="card" style="display:flex; flex-direction:column; gap:22px;">
+      <div>
+        <p class="kicker" style="margin-bottom:10px;">Standard &mdash; signed in</p>
+        <div class="masthead-row" style="border:1.5px dashed rgba(59,50,44,.25); border-radius:var(--radius-md); padding:14px 18px;">
+          <span class="brand" style="pointer-events:none;">
+            <svg class="sm" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/><g stroke="#FAF8F1" stroke-width="9" stroke-linecap="round"><path d="M18 41 L36 59"/><path d="M36 41 L18 59"/></g><path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/><circle cx="73" cy="50" r="12" fill="none" stroke="#FAF8F1" stroke-width="9"/></svg>
+            <span class="wordmark sm">halve</span>
+          </span>
+          <nav class="sitenav" aria-label="Example site nav">
+            <a href="#">Practice</a>
+            <a href="#">Archive</a>
+            <details class="account">
+              <summary class="avatar" aria-label="Example account menu">D</summary>
+              <div class="account-menu">
+                <a href="#">Stats</a>
+                <div class="am-sep"></div>
+                <a href="#">Sign out</a>
+              </div>
+            </details>
+          </nav>
+        </div>
+      </div>
+      <div>
+        <p class="kicker" style="margin-bottom:10px;">Focused &mdash; play screens</p>
+        <div class="masthead-row" style="border:1.5px dashed rgba(59,50,44,.25); border-radius:var(--radius-md); padding:14px 18px;">
+          <span class="brand" style="pointer-events:none;">
+            <svg class="sm" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/><g stroke="#FAF8F1" stroke-width="9" stroke-linecap="round"><path d="M18 41 L36 59"/><path d="M36 41 L18 59"/></g><path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/><circle cx="73" cy="50" r="12" fill="none" stroke="#FAF8F1" stroke-width="9"/></svg>
+            <span class="wordmark sm">halve</span>
+          </span>
+          <a class="backlink" href="#">&#8592; Exit</a>
+        </div>
+      </div>
+    </div>
+    <p class="ds-note">The account menu (avatar &rarr; Stats / Sign out) is a native <strong>&lt;details&gt;</strong> element — it opens without JavaScript; pages add a few lines to close it on outside click or Escape. Guests see a <strong>Sign in</strong> pill instead of the avatar. Canonical markup lives in <strong>tokens.css</strong>.</p>
+  </section>
+
+  <section class="ds-section">
+    <h2>Puzzle identity line</h2>
+    <p>Puzzle context — Daily &middot; No. 214 &middot; Medium — sits on a <strong>.puzzle-id</strong> line directly above the board, identically treated on daily, past-date and practice play. It never lives in the masthead. The timer is hidden during play and appears only in the win state; the streak lives on home and the win screen.</p>
+    <p class="puzzle-id" style="margin:6px 0 14px;">Daily &middot; <span class="pi-accent">No.&nbsp;214</span> &middot; Medium</p>
+    <p class="ds-note">The soft status pills (<strong>.chip</strong>) remain available for in-page status, but they left the masthead with this change.</p>
+  </section>
+
+  <section class="ds-section">
+    <h2>Segmented switch</h2>
+    <p>For mode toggles — sign-in method, symbol comparison. Pill track, ink-filled active segment.</p>
+    <div class="seg-group" role="group" aria-label="Example mode switch">
+      <button type="button" class="seg" aria-pressed="true">Email link</button>
+      <button type="button" class="seg" aria-pressed="false">Password</button>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Form fields</h2>
+    <p>Inset wells for inputs — they read as pressed into the page, matching the board wells. Error state turns the border red with a dot marker.</p>
+    <div class="card" style="max-width:440px; display:flex; flex-direction:column; gap:20px;">
+      <div class="field">
+        <label for="ds-email">Email</label>
+        <input class="input" id="ds-email" type="email" placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="ds-name">Display name</label>
+        <input class="input" id="ds-name" type="text" placeholder="Your name" aria-invalid="true" value="A name that is far too long">
+        <span class="field-error">Keep it to 40 characters or fewer.</span>
+      </div>
+      <div class="field">
+        <label for="ds-ok">With hint</label>
+        <input class="input" id="ds-ok" type="text" placeholder="Your name">
+        <span class="field-hint">0 / 40</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Cards &amp; surfaces</h2>
+    <p>Two elevations: <strong>card</strong> (soft raised, for content groupings) and <strong>surface</strong> (the molded object — the tray, the win panel, strong shadow).</p>
+    <div class="ds-row" style="align-items:stretch;">
+      <div class="card" style="flex:1; min-width:220px;">
+        <p class="kicker" style="margin-bottom:8px;">Card</p>
+        <p style="margin:0; font-size:14.5px; color:var(--ink-2);">Soft shadow, card ground. For stats groupings, choice rows, keepsake panels.</p>
+      </div>
+      <div class="card surface" style="flex:1; min-width:220px;">
+        <p class="kicker" style="margin-bottom:8px;">Surface</p>
+        <p style="margin:0; font-size:14.5px; color:var(--ink-2);">The molded object. Strong lift shadow. For the board tray and win panel.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Win panel</h2>
+    <p>Pieces back in the box. Fraunces title, tabular solve time, sage confirm button.</p>
+    <div class="win" style="margin:0;">
+      <h2 class="win-title">Well played.</h2>
+      <p class="win-time">Solved in <span class="tnum">4:32</span></p>
+      <p class="win-note">No hints needed. Nice solving!</p>
+      <button class="btn btn-sage" type="button">Play again</button>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Screen components</h2>
+    <p>Shared building blocks every screen inherits from tokens.css — change them once, all screens follow.</p>
+
+    <h3 style="font-family:var(--font-display); font-weight:600; font-size:18px; margin:26px 0 10px; font-variation-settings:'SOFT' 100,'WONK' 1;">Rules modal</h3>
+    <div class="ds-row" style="align-items:flex-start;">
+      <div class="modal-card" style="max-width:400px; box-shadow:var(--shadow-card);">
+        <div class="modal-head">
+          <h4 class="modal-title" style="font-size:24px;">How to play</h4>
+          <button class="ghostlink" type="button">Close</button>
+        </div>
+        <ul class="rules-list">
+          <li><span class="rules-glyph">3 + 3</span><p>Every row and column has three crosses and three rings.</p></li>
+          <li><span class="rules-glyph">&#10005;&#10005;</span><p>Never more than two of the same symbol in a row, across or down.</p></li>
+          <li><span class="rules-glyph">=</span><p>Cells joined by = hold the same symbol.</p></li>
+          <li><span class="rules-glyph">&ne;</span><p>Cells joined by &ne; hold opposite symbols.</p></li>
+        </ul>
+        <p class="modal-note">Tap a cell to cycle through empty, cross and ring. Every puzzle can be solved by deduction.</p>
+      </div>
+    </div>
+
+    <h3 style="font-family:var(--font-display); font-weight:600; font-size:18px; margin:26px 0 10px; font-variation-settings:'SOFT' 100,'WONK' 1;">Streak band</h3>
+    <p style="margin:0 0 10px; font-size:14.5px; color:var(--ink-2);">The streak number sits in a small molded butter token — an object, not an emoji. The token carries the number; the text reads &ldquo;Day streak&rdquo; so the number is never shown twice.</p>
+    <div class="streak-band">
+      <span class="streak-token">12</span>
+      <div class="sb-main">
+        <div class="sb-count">Day streak</div>
+        <div class="sb-sub">Solve today&rsquo;s puzzle to keep your streak.</div>
+      </div>
+      <div class="week-dots" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div>
+    </div>
+
+    <h3 style="font-family:var(--font-display); font-weight:600; font-size:18px; margin:26px 0 10px; font-variation-settings:'SOFT' 100,'WONK' 1;">Record band (stats top)</h3>
+    <p>One consolidated panel in place of scattered stat cards: the streak hero on the left, the overall readouts on the right, divided by hairlines &mdash; each number shown once. Stacks on mobile: streak on top, the three readouts in a row below.</p>
+    <section class="record-band" aria-label="Your record">
+      <div class="rb-streak">
+        <div class="rb-streak-main">
+          <span class="big-number">12</span>
+          <span class="stat-label">Day<br>streak</span>
+        </div>
+        <p class="rb-note">Personal best: 14 days &middot; solve today to keep it going.</p>
+      </div>
+      <div class="rb-stats">
+        <div class="rb-stat"><span class="stat-value">43</span><span class="stat-label">Solved</span></div>
+        <div class="rb-stat"><span class="stat-value">2:41</span><span class="stat-label">Best &middot; no hints</span></div>
+        <div class="rb-stat"><span class="stat-value">4:05</span><span class="stat-label">Avg &middot; no hints</span></div>
+      </div>
+    </section>
+
+    <h3 style="font-family:var(--font-display); font-weight:600; font-size:18px; margin:26px 0 10px; font-variation-settings:'SOFT' 100,'WONK' 1;">Archive calendar</h3>
+    <div style="max-width:420px;">
+      <div class="cal-weekdays" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      <div class="cal-grid">
+        <span class="cal-day blank"></span><span class="cal-day solved">1</span><span class="cal-day solved">2</span><span class="cal-day">3</span><span class="cal-day solved">4</span><span class="cal-day">5</span><span class="cal-day">6</span>
+        <span class="cal-day solved">7</span><span class="cal-day">8</span><span class="cal-day solved">9</span><span class="cal-day solved">10</span><span class="cal-day">11</span><span class="cal-day today solved">12</span><span class="cal-day future">13</span>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot solved"></span><span>Solved</span></span>
+        <span class="legend-item"><span class="legend-dot open"></span><span>Unsolved &middot; ready to play</span></span>
+        <span class="legend-item"><span class="legend-dot today"></span><span>Today&rsquo;s puzzle</span></span>
+      </div>
+    </div>
+
+    <h3 style="font-family:var(--font-display); font-weight:600; font-size:18px; margin:26px 0 10px; font-variation-settings:'SOFT' 100,'WONK' 1;">Solve-time distribution</h3>
+    <div class="dist" style="max-width:440px;">
+      <div class="dist-row"><span class="dist-label">&lt;2m</span><div class="dist-track"><div class="dist-fill" style="width:30%"></div></div><span class="dist-count">3</span></div>
+      <div class="dist-row"><span class="dist-label">2&ndash;3</span><div class="dist-track"><div class="dist-fill" style="width:60%"></div></div><span class="dist-count">6</span></div>
+      <div class="dist-row"><span class="dist-label">3&ndash;4</span><div class="dist-track"><div class="dist-fill" style="width:100%"></div></div><span class="dist-count">10</span></div>
+      <div class="dist-row"><span class="dist-label">4&ndash;5</span><div class="dist-track"><div class="dist-fill" style="width:50%"></div></div><span class="dist-count">5</span></div>
+      <div class="dist-row"><span class="dist-label">5&ndash;6</span><div class="dist-track"><div class="dist-fill zero" style="width:4px"></div></div><span class="dist-count">0</span></div>
+      <div class="dist-row"><span class="dist-label">6m+</span><div class="dist-track"><div class="dist-fill" style="width:20%"></div></div><span class="dist-count">2</span></div>
+    </div>
+
+    <h3 style="font-family:var(--font-display); font-weight:600; font-size:18px; margin:26px 0 10px; font-variation-settings:'SOFT' 100,'WONK' 1;">Solve-history heatmap</h3>
+    <p style="margin:0 0 12px; font-size:14px; color:var(--ink-2); max-width:65ch;">Full history at a glance — one column per week (Mon–Sun rows), clay for solved days, a sage ring for today. Cells are <strong>fluid</strong>: tracks are <code>minmax(0, var(--hm-cell-max))</code>, so cells fill the card up to the 40px cap and the group centers when capped; the months grid shares the same tracks so labels stay aligned. Generated from the same data as the archive calendar; replaces the old two-week dot grid on stats.</p>
+    <div class="card" style="max-width:320px;">
+      <div class="heatmap-months" aria-hidden="true"><span style="grid-column-start:1;">Nov</span><span style="grid-column-start:3;">Dec</span></div>
+      <div class="heatmap" role="img" aria-label="Example three-week solve history">
+        <span class="hm-cell on"></span><span class="hm-cell on"></span><span class="hm-cell"></span><span class="hm-cell on"></span><span class="hm-cell on"></span><span class="hm-cell"></span><span class="hm-cell on"></span>
+        <span class="hm-cell on"></span><span class="hm-cell on"></span><span class="hm-cell on"></span><span class="hm-cell"></span><span class="hm-cell on"></span><span class="hm-cell on"></span><span class="hm-cell on"></span>
+        <span class="hm-cell on"></span><span class="hm-cell"></span><span class="hm-cell on"></span><span class="hm-cell on"></span><span class="hm-cell on"></span><span class="hm-cell on"></span><span class="hm-cell today"></span>
+      </div>
+      <div class="hm-legend" aria-hidden="true"><span>Less</span><span class="hm-cell"></span><span class="hm-cell on"></span><span>More</span></div>
+    </div>
+
+    <h3 style="font-family:var(--font-display); font-weight:600; font-size:18px; margin:26px 0 10px; font-variation-settings:'SOFT' 100,'WONK' 1;">Choice rows</h3>
+    <div class="choice-list" style="max-width:560px;">
+      <a class="choice" href="#"><span class="choice-name">Easy</span><span class="choice-desc">More clues to get you started.</span><span class="choice-action">PLAY &rarr;</span></a>
+      <a class="choice" href="#"><span class="choice-name">Medium</span><span class="choice-desc">Fewer clues. A little more to work out.</span><span class="choice-action">PLAY &rarr;</span></a>
+    </div>
+
+    <h3 style="font-family:var(--font-display); font-weight:600; font-size:18px; margin:26px 0 10px; font-variation-settings:'SOFT' 100,'WONK' 1;">Win keepsake + message screen</h3>
+    <p style="margin:0 0 10px; font-size:14.5px; color:var(--ink-2);">The keepsake pieces press into their wells on reveal — the same staggered press as the solved board. Pages set <strong>--i</strong> per cell for the diagonal cascade; respected by <strong>prefers-reduced-motion</strong>.</p>
+    <div class="ds-row" style="align-items:flex-start;">
+      <div class="mini-grid" style="width:180px;" aria-hidden="true">
+        <span class="mg-cell" style="--i:0;"><svg viewBox="0 0 100 100"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></span>
+        <span class="mg-cell" style="--i:1;"><svg viewBox="0 0 100 100"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+        <span class="mg-cell" style="--i:2;"><svg viewBox="0 0 100 100"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+        <span class="mg-cell" style="--i:3;"><svg viewBox="0 0 100 100"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></span>
+        <span class="mg-cell" style="--i:4;"><svg viewBox="0 0 100 100"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></span>
+        <span class="mg-cell" style="--i:5;"><svg viewBox="0 0 100 100"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+      </div>
+      <div class="msg" style="min-height:0; padding:20px; flex:1; min-width:240px;">
+        <p class="kicker">404 &middot; Not found</p>
+        <h4 class="msg-title" style="font-size:28px;">Page not found.</h4>
+        <p class="msg-body" style="font-size:14.5px;">We couldn&rsquo;t find that page. The link may be wrong, or that puzzle may not be available yet.</p>
+        <div class="msg-actions"><a class="btn btn-sm" href="#">Back home</a><a class="ghostlink" href="#">Browse the archive</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Motion</h2>
+    <p>Small interactions 100–150ms, the win press-in 300ms with a 30ms per-cell stagger. All motion respects <code>prefers-reduced-motion</code>. Buttons press down physically; tokens press into their wells on solve.</p>
+  </section>
+
+  <section class="ds-section">
+    <h2>Layout &amp; breakpoints</h2>
+    <p>One system on every screen: <strong>≤480px</strong> mobile (single column, tightened masthead), <strong>481–860px</strong> tablet (single column — two-column layouts stack deliberately, never incidentally), <strong>≥861px</strong> desktop (two-column layouts side by side). Page layouts implement this in their own style blocks; shared components (masthead, record band, board, heatmap) live in tokens.css. Side panels stretch to fill their row instead of leaving dead space, and heatmap cells are fluid up to <code>--hm-cell-max</code>.</p>
+  </section>
+
+  <footer class="colophon">Halve &mdash; Soft toy design system &middot; tokens.css + tokens.json are the single point of change</footer>
+</main>
+</body>
+</html>

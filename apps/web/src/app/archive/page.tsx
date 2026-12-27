@@ -3,6 +3,7 @@ import { ArchiveScreen } from "@/components/screens/ArchiveScreen";
 import type { ArchiveDayEntry, ArchiveMonth } from "@/components/screens/ArchiveScreen";
 import { getLocalToday } from "@/lib/local-date.server";
 import { getPublicPuzzleArchive } from "@/lib/puzzle-data.server";
+import { computeStreak } from "@/lib/streak";
 import { measureServer, startServerTimer } from "@/lib/perf.server";
 
 // revalidate is omitted: cookies()/getUser() force dynamic rendering anyway.
@@ -15,6 +16,8 @@ export default async function ArchivePage() {
   let initialId: string | undefined;
   let isAuthenticated = false;
   let displayName: string | undefined;
+
+  let streak = 0;
 
   try {
     const supabase = await measureServer("/archive", "create-supabase-client", () => createClient());
@@ -101,6 +104,9 @@ export default async function ArchivePage() {
     // initialId = today's puzzle, or most recent puzzle
     const todayEntry = allDays.find((d) => d.isToday);
     initialId = todayEntry?.id ?? allDays[allDays.length - 1]?.id;
+
+    const solvedDays = allDays.filter((d) => d.solved).map((d) => d.date);
+    streak = computeStreak(solvedDays, today);
   } catch {
     // DB unavailable — render empty state
   }
@@ -111,6 +117,8 @@ export default async function ArchivePage() {
     <ArchiveScreen
       months={months}
       initialId={initialId}
+      today={today}
+      streak={streak}
       isAuthenticated={isAuthenticated}
       displayName={displayName}
     />

@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Fine teal ring">
-  <circle cx="50" cy="50" r="35.75" fill="none" stroke="#1E9C8F" stroke-width="12.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">
+  <path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/>
 </svg>

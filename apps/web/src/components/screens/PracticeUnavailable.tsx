@@ -12,7 +12,7 @@ export function PracticeUnavailable({ difficulty }: { difficulty: Difficulty }) 
   return (
     <MessageScreen
       mark="quiet"
-      kicker="PRACTICE"
+      kicker="Practice"
       headline="Practice is unavailable."
       body={`There are no ${difficultyLabel} puzzles available right now. Try again in a moment, or choose another difficulty.`}
       primary={{ label: "Back to practice", href: "/practice" }}

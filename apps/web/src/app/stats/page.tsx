@@ -18,6 +18,12 @@ export interface UserStats {
   last14Days: boolean[];
   /** Counts per bucket: <2m, 2–3m, 3–4m, 4–5m, 5–6m, 6+m */
   timeDist: number[];
+  /** User's local calendar day (YYYY-MM-DD) at render time */
+  today: string;
+  /** First day of the month the user started (YYYY-MM-01) — heatmap start */
+  historyStart: string;
+  /** Distinct solved local days (YYYY-MM-DD), for the solve-history heatmap */
+  solvedDates: string[];
 }
 
 const MS_PER_MIN = 60_000;
@@ -59,6 +65,9 @@ export default async function StatsPage() {
         ? new Date(rows[0].solved_at)
         : new Date(user.created_at);
       const since = firstSolveDate.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+      const historyStart = `${firstSolveDate.getUTCFullYear()}-${String(
+        firstSolveDate.getUTCMonth() + 1
+      ).padStart(2, "0")}-01`;
 
       stats = {
         displayName: profile?.display_name ?? user.email?.split("@")[0] ?? "You",
@@ -72,6 +81,9 @@ export default async function StatsPage() {
         bestTimeSecs: best,
         last14Days: computeLastDays(days, today, 14),
         timeDist: computeTimeDist(durations),
+        today,
+        historyStart,
+        solvedDates: days,
       };
     }
   } catch {

@@ -49,3 +49,6 @@ apps/mobile/.idea/
 
 # Design loop — prototype artifacts (design-only, replaced each round; contract docs are tracked)
 packages/design/mobile/prototype/
+
+# Impeccable review captures (ephemeral screenshots, regenerated on each review)
+**/.impeccable/review/

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halve — Today's puzzle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Karla:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Page-specific: home hero layout. Components come from tokens.css. */
+.hero{
+  display:flex; gap:clamp(32px, 6vw, 72px); align-items:center;
+  flex-wrap:wrap; padding-top:24px;
+}
+.hero-copy{
+  flex:1 1 340px; min-width:0;
+  display:flex; flex-direction:column; gap:18px; align-items:flex-start;
+}
+.hero-title{
+  font-family:var(--font-display); font-weight:600;
+  font-size:var(--text-3xl); line-height:1.05; margin:0;
+  color:var(--ink-soft); font-variation-settings:'SOFT' 100, 'WONK' 1;
+}
+.hero-desc{ margin:0; font-size:16.5px; line-height:1.6; color:var(--ink-2); max-width:44ch; }
+.hero-actions{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.preview{
+  flex:1 1 300px; max-width:380px; margin:0;
+  display:flex; flex-direction:column; gap:14px; align-items:center;
+}
+.preview-board{
+  display:grid; grid-template-columns:repeat(6, 1fr); gap:7px;
+  background:var(--surface); border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-raise); padding:14px; width:100%;
+}
+.preview-cell{
+  position:relative;
+  aspect-ratio:1; display:grid; place-items:center;
+  background:var(--surface); border-radius:var(--radius-sm);
+  box-shadow:var(--shadow-well);
+}
+.preview-cell svg{ width:58%; height:auto; filter:var(--shadow-token); }
+.preview-cap{ text-align:center; font-size:14px; color:var(--ink-2); line-height:1.6; }
+.preview-cap .kicker{ display:block; margin-bottom:4px; }
+.cap-signs{ display:block; margin-top:8px; font-size:13px; }
+.cap-eq{ color:var(--clay-dark); }
+.cap-ne{ color:var(--sage-dark); }
+.colophon a{ color:inherit; }
+
+/* Breakpoint system: side by side on desktop (≥861px); stacked
+   below with the preview centered — it never left-aligns in a
+   half-empty row. Kept last so these override the base rules. */
+@media (min-width:861px){
+  .hero{ flex-wrap:nowrap; }
+}
+@media (max-width:860px){
+  .hero{ flex-direction:column; align-items:stretch; gap:36px; }
+  .hero-copy, .preview{ flex:1 1 auto; }
+  .preview{ margin:0 auto; width:100%; }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner wide">
+    <div class="masthead-row">
+      <a class="brand" href="home.html">
+        <svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" focusable="false"><path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/><g stroke="#FAF8F1" stroke-width="9" stroke-linecap="round"><path d="M18 41 L36 59"/><path d="M36 41 L18 59"/></g><path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/><circle cx="73" cy="50" r="12" fill="none" stroke="#FAF8F1" stroke-width="9"/></svg>
+        <h1 class="wordmark">halve</h1>
+      </a>
+      <nav class="sitenav" aria-label="Site">
+        <a href="practice.html">Practice</a>
+        <a href="archive.html">Archive</a>
+        <details class="account">
+          <summary class="avatar" aria-label="Account menu for David">D</summary>
+          <div class="account-menu">
+            <a href="stats.html">Stats</a>
+            <div class="am-sep"></div>
+            <a href="auth.html">Sign out</a>
+          </div>
+        </details>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="stage wide">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="kicker">Saturday, December 27 &middot; Medium &middot; No.&nbsp;214</p>
+      <h2 class="hero-title">Today&rsquo;s<br>puzzle.</h2>
+      <p class="hero-desc">A daily 6&times;6 puzzle. Balance clay crosses and sage rings, follow the edge clues, and solve it by deduction.</p>
+      <div class="hero-actions">
+        <a class="btn btn-butter" href="softpress.html">Play today</a>
+        <button id="rules-open" type="button" class="ghostlink">How to play</button>
+      </div>
+      <div class="streak-band">
+        <span class="streak-token">12</span>
+        <div class="sb-main">
+          <div class="sb-count">Day streak</div>
+          <div class="sb-sub">Solve today&rsquo;s puzzle to keep your streak.</div>
+        </div>
+        <div class="week-dots" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+      </div>
+      <a class="ghostlink" href="stats.html">See your stats &rarr;</a>
+    </div>
+
+    <figure class="preview">
+      <div class="preview-board" role="img" aria-label="Example six by six puzzle with clay crosses, sage rings, empty cells and edge signs">
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" fill="#7D9B76" d="M50 15 A35 35 0 1 1 50 85 A35 35 0 1 1 50 15 Z M50 34 A16 16 0 1 0 50 66 A16 16 0 1 0 50 34 Z"/></svg></span>
+        <span class="preview-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#C96F4A"><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/><rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/></g></svg></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"></span>
+        <span class="preview-cell"></span>
+      </div>
+      <figcaption class="preview-cap">
+        <span class="kicker">An example board</span>
+        Three crosses. Three rings.<br>Every row and column.
+        <span class="cap-signs">Edge signs: <strong class="cap-eq">=</strong> same &middot; <strong class="cap-ne">&ne;</strong> different</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <dialog class="modal" id="rules-modal" aria-labelledby="rules-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="rules-title">How to play</h2>
+        <button id="rules-close" type="button" class="ghostlink">Close</button>
+      </div>
+      <ul class="rules-list">
+        <li><span class="rules-glyph">3 + 3</span><p>Every row and column has three crosses and three rings.</p></li>
+        <li><span class="rules-glyph">&#10005;&#10005;</span><p>Never more than two of the same symbol in a row, across or down.</p></li>
+        <li><span class="rules-glyph">=</span><p>Cells joined by <strong>=</strong> hold the same symbol.</p></li>
+        <li><span class="rules-glyph">&ne;</span><p>Cells joined by <strong>&ne;</strong> hold opposite symbols.</p></li>
+      </ul>
+      <p class="modal-note">Tap a cell to cycle through empty, cross and ring. Every puzzle can be solved by deduction.</p>
+    </div>
+  </dialog>
+
+  <footer class="colophon">Halve &mdash; a daily logic puzzle &middot; <a href="index.html">All screens</a></footer>
+</main>
+
+<script>
+(function(){
+  var modal = document.getElementById('rules-modal');
+  document.getElementById('rules-open').addEventListener('click', function(){ modal.showModal(); });
+  document.getElementById('rules-close').addEventListener('click', function(){ modal.close(); });
+  modal.addEventListener('click', function(e){ if (e.target === modal) modal.close(); });
+  /* Preview board: edge clues between filled cells, so the = / ≠ mechanic
+     is visible before you play. Cell map (row-major): 0 = r0c0 X vs r0c1 O
+     (differ, horizontal); 3 = r0c3 X vs r1c3 O (differ, vertical);
+     8 = r1c2 O vs r1c3 O (match, horizontal). */
+  var previewCells = document.querySelectorAll('.preview-board .preview-cell');
+  [[0,'h','ne'],[3,'v','ne'],[8,'h','eq']].forEach(function(spec){
+    var cell = previewCells[spec[0]];
+    if (!cell) return;
+    var cap = document.createElement('span');
+    cap.className = 'edge ' + spec[1] + ' ' + spec[2];
+    cap.setAttribute('aria-hidden','true');
+    cap.textContent = spec[2]==='eq' ? '=' : '\u2260';
+    cell.appendChild(cap);
+  });
+  /* Account menu: close on outside click or Escape */
+  document.addEventListener('click', function(e){
+    var a = document.querySelector('.account');
+    if (a && a.open && !a.contains(e.target)) a.removeAttribute('open');
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){ var a = document.querySelector('.account'); if (a) a.removeAttribute('open'); }
+  });
+})();
+</script>
+</body>
+</html>

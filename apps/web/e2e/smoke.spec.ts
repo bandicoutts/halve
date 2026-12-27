@@ -14,11 +14,11 @@ test.describe("smoke", () => {
 
     await page.getByRole("link", { name: "Archive" }).click();
     await expect(page).toHaveURL(/\/archive$/);
-    // "The back<br/>catalogue." spans a <br/>, so match a substring rather
-    // than the full string (the <br/> breaks an exact-text match).
-    await expect(page.getByText(/catalogue/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /puzzle archive/i })).toBeVisible();
 
-    await page.getByRole("link", { name: "Stats" }).click();
+    // Stats moved into the account menu (not the top nav) in the Soft toy redesign.
+    await page.getByRole("button", { name: "Your account" }).click();
+    await page.getByRole("menuitem", { name: "Stats" }).click();
     await expect(page).toHaveURL(/\/stats$/);
   });
 });

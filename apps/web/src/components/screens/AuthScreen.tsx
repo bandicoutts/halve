@@ -2,121 +2,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { HEADER_BAR, Wordmark } from "@/components/ui/Wordmark";
+import { SiteHeader } from "@/components/ui/SiteHeader";
 import { GhostLink } from "@/components/ui/GhostLink";
 import { Button } from "@/components/ui/Button";
-
-// ─── Shared bits ──────────────────────────────────────────────────────────────
-
-/** Right-column brand mark. `waiting` = static, dimmed-left (link-sent state). */
-function BrandColumn({ caption, waiting }: { caption: string; waiting?: boolean }) {
-  const leftHalf = "M100 5 A95 95 0 0 0 100 195 L100 148 A48 48 0 0 1 100 52 Z";
-  const rightHalf = "M100 5 A95 95 0 0 1 100 195 L100 148 A48 48 0 0 0 100 52 Z";
-  return (
-    <div className="hv-split-aside" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28, padding: "24px 0" }}>
-      <svg viewBox="0 0 200 200" style={{ width: "clamp(120px, 22vw, 250px)", overflow: "visible" }} aria-hidden="true">
-        {waiting ? (
-          <>
-            <path d={leftHalf} style={{ fill: "var(--accent)", opacity: 0.25 }} />
-            <path d={rightHalf} style={{ fill: "var(--symbol-b)" }} />
-          </>
-        ) : (
-          <>
-            <g style={{ animation: "driftL 3.4s ease-in-out infinite alternate" }}>
-              <path d={leftHalf} style={{ fill: "var(--accent)" }} />
-            </g>
-            <g style={{ animation: "driftR 3.4s ease-in-out infinite alternate" }}>
-              <path d={rightHalf} style={{ fill: "var(--symbol-b)" }} />
-            </g>
-          </>
-        )}
-      </svg>
-      <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: "0.3em", color: "var(--fg-3)" }}>{caption}</div>
-    </div>
-  );
-}
-
-function AuthLayout({ form, brand }: { form: React.ReactNode; brand: React.ReactNode }) {
-  return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "var(--bg)" }}>
-      <header style={HEADER_BAR}>
-        <Wordmark />
-      </header>
-      <div
-        className="hv-split"
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          width: "100%",
-          padding: "0 clamp(24px, 5vw, 64px) 48px",
-          animation: "fadeup 0.5s var(--ease-editorial) both",
-        }}
-      >
-        <div className="hv-split-main" style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 22, padding: "24px clamp(0px, 4vw, 64px) 24px 0" }}>
-          {form}
-        </div>
-        <div className="hv-split-rule" />
-        {brand}
-      </div>
-    </div>
-  );
-}
-
-const KICKER: React.CSSProperties = { fontFamily: "var(--font-mono)", fontSize: 12, letterSpacing: "0.22em", color: "var(--fg-3)" };
-const HEADLINE: React.CSSProperties = {
-  fontFamily: "var(--font-serif)",
-  fontStyle: "italic",
-  fontWeight: 500,
-  fontSize: "clamp(40px, 6vw, 58px)",
-  lineHeight: 1,
-  margin: 0,
-  letterSpacing: "-0.02em",
-  textWrap: "balance",
-};
-function EmailField({
-  value,
-  onChange,
-  error,
-  autoFocus,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  error?: string | null;
-  autoFocus?: boolean;
-}) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 4 }}>
-      <label htmlFor="auth-email" style={{ fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: "0.18em", color: "var(--fg-3)" }}>
-        EMAIL
-      </label>
-      <input
-        id="auth-email"
-        type="email"
-        placeholder="you@example.com"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        autoFocus={autoFocus}
-        autoComplete="email"
-        required
-        aria-invalid={error ? true : undefined}
-        style={{
-          width: "100%",
-          background: "var(--surface)",
-          border: `1px solid ${error ? "var(--err)" : "var(--hairline)"}`,
-          borderRadius: 12,
-          padding: "16px 18px",
-          fontSize: 16,
-          color: "var(--fg-1)",
-          fontFamily: "var(--font-sans)",
-        }}
-      />
-      {error && <span style={{ fontSize: 13.5, color: "var(--err)", lineHeight: 1.4 }}>{error}</span>}
-    </div>
-  );
-}
-
-
-// ─── Error normalisation ─────────────────────────────────────────────────────
+import { Colophon } from "@/components/ui/Colophon";
+import { Mark } from "@/components/symbols/Mark";
 
 const PASSWORD_MIN_LENGTH = 15;
 
@@ -135,92 +25,91 @@ function friendlyError(msg: string): string {
   return msg;
 }
 
-// ─── Main ─────────────────────────────────────────────────────────────────────
+function AuthLayout({ form }: { form: React.ReactNode }) {
+  return (
+    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "var(--paper)" }}>
+      <SiteHeader hideAuth />
+      <div className="auth-split" style={{ flex: 1 }}>
+        <div className="auth-brand">
+          <Mark size={120} decorative style={{ filter: "drop-shadow(0 3px 4px rgba(59,50,44,.25))" }} />
+          <span className="wordmark">halve</span>
+          <p className="auth-value">
+            One streak.
+            <br />
+            Every device.
+          </p>
+          <p className="auth-sub">
+            A daily logic puzzle. Sign in to sync your solves, streak and stats across the web and
+            the app.
+          </p>
+        </div>
+        <div className="auth-form">{form}</div>
+      </div>
+      <Colophon />
+    </div>
+  );
+}
 
-type AuthMode = "magic" | "password";
-type PasswordIntent = "sign-in" | "create";
+function EmailField({
+  id,
+  value,
+  onChange,
+  error,
+  autoFocus,
+}: {
+  id: string;
+  value: string;
+  onChange: (v: string) => void;
+  error?: string | null;
+  autoFocus?: boolean;
+}) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>Email</label>
+      <input
+        id={id}
+        className="input"
+        type="email"
+        placeholder="you@example.com"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoFocus={autoFocus}
+        autoComplete="email"
+        required
+        aria-invalid={error ? true : undefined}
+      />
+    </div>
+  );
+}
 
 function PasswordField({
   value,
   onChange,
-  error,
   autoComplete,
 }: {
   value: string;
   onChange: (v: string) => void;
-  error?: string | null;
   autoComplete: "current-password" | "new-password";
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <label htmlFor="auth-password" style={{ fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: "0.18em", color: "var(--fg-3)" }}>
-        PASSWORD
-      </label>
+    <div className="field">
+      <label htmlFor="auth-password">Password</label>
       <input
         id="auth-password"
+        className="input"
         type="password"
+        placeholder={autoComplete === "current-password" ? "Your password" : "15 characters or more"}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
         required
-        aria-invalid={error ? true : undefined}
-        style={{
-          width: "100%",
-          background: "var(--surface)",
-          border: `1px solid ${error ? "var(--err)" : "var(--hairline)"}`,
-          borderRadius: 12,
-          padding: "16px 18px",
-          fontSize: 16,
-          color: "var(--fg-1)",
-          fontFamily: "var(--font-sans)",
-        }}
       />
-      {error && <span style={{ fontSize: 13.5, color: "var(--err)", lineHeight: 1.4 }}>{error}</span>}
     </div>
   );
 }
 
-function AuthModeSwitch({
-  mode,
-  onModeChange,
-}: {
-  mode: AuthMode;
-  onModeChange: (mode: AuthMode) => void;
-}) {
-  return (
-    <div style={{ display: "inline-flex", width: "fit-content", border: "1px solid var(--hairline)", borderRadius: 999, padding: 3, gap: 3, background: "var(--surface)" }}>
-      {[
-        ["magic", "Email link"],
-        ["password", "Password"],
-      ].map(([key, label]) => {
-        const active = mode === key;
-        return (
-          <button
-            key={key}
-            type="button"
-            onClick={() => onModeChange(key as AuthMode)}
-            aria-pressed={active}
-            style={{
-              border: "none",
-              borderRadius: 999,
-              background: active ? "var(--fg-1)" : "transparent",
-              color: active ? "var(--bg)" : "var(--fg-3)",
-              cursor: "pointer",
-              fontFamily: "var(--font-mono)",
-              fontSize: 11,
-              letterSpacing: "0.14em",
-              padding: "9px 14px",
-              textTransform: "uppercase",
-              transition: "background 0.16s, color 0.16s",
-            }}
-          >
-            {label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
+type AuthMode = "magic" | "password";
+type PasswordIntent = "sign-in" | "create";
 
 export function AuthScreen({
   initialError,
@@ -245,6 +134,12 @@ export function AuthScreen({
     setNotice(null);
   }
 
+  function toggleIntent() {
+    setPasswordIntent((v) => (v === "sign-in" ? "create" : "sign-in"));
+    setError(null);
+    setNotice(null);
+  }
+
   async function handleSetPassword(e: React.FormEvent) {
     e.preventDefault();
     if (password.length < PASSWORD_MIN_LENGTH) {
@@ -254,8 +149,6 @@ export function AuthScreen({
     setError(null);
     setLoading(true);
     const supabase = createClient();
-    // updateUser, not signUp — this account already has a session; signUp is
-    // for creating a brand-new (unauthenticated) account.
     const { error: supaError } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (supaError) {
@@ -266,26 +159,29 @@ export function AuthScreen({
     router.refresh();
   }
 
-  // Signed-in visitor adding a password to their magic-link account — a
-  // distinct, focused flow, not another tab on the signed-out form below.
   if (setPasswordMode) {
     return (
       <AuthLayout
-        brand={<BrandColumn caption="DAILY LOGIC PUZZLE" />}
         form={
-          <form onSubmit={handleSetPassword} style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-            <div style={KICKER}>ACCOUNT · SET PASSWORD</div>
-            <h1 style={HEADLINE}>Set a password.</h1>
-            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--fg-3)", maxWidth: "40ch" }}>
+          <form onSubmit={handleSetPassword} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+            <p className="kicker" style={{ marginBottom: 10 }}>Account · Set password</p>
+            <h1 className="auth-title" style={{ marginBottom: 12 }}>Set a password.</h1>
+            <p className="auth-body" style={{ marginBottom: 20 }}>
               Sign in with this instead of an email link next time. Use a passphrase of{" "}
               {PASSWORD_MIN_LENGTH} characters or more.
             </p>
-            {error && <span style={{ fontSize: 13.5, color: "var(--err)", lineHeight: 1.4 }}>{error}</span>}
-            <PasswordField value={password} onChange={setPassword} error={null} autoComplete="new-password" />
-            <Button type="submit" disabled={loading} style={{ alignSelf: "flex-start" }}>
-              {loading ? "Saving…" : "Set password"}
-            </Button>
-            <GhostLink onClick={() => router.push("/")}>CANCEL</GhostLink>
+            {error && (
+              <p className="field-error" role="alert" style={{ margin: 0 }}>
+                {error}
+              </p>
+            )}
+            <PasswordField value={password} onChange={setPassword} autoComplete="new-password" />
+            <div className="auth-actions">
+              <Button variant="butter" type="submit" disabled={loading}>
+                {loading ? "Saving…" : "Set password"}
+              </Button>
+              <GhostLink onClick={() => router.push("/")}>Cancel</GhostLink>
+            </div>
           </form>
         }
       />
@@ -357,23 +253,25 @@ export function AuthScreen({
     router.refresh();
   }
 
-  // State B — link sent
   if (sent) {
     return (
       <AuthLayout
-        brand={<BrandColumn caption="CHECK YOUR EMAIL" waiting />}
         form={
           <>
-            <div style={{ ...KICKER, color: "var(--accent-text)" }}>LINK SENT</div>
-            <h1 style={HEADLINE}>Check your email.</h1>
-            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--fg-3)", maxWidth: "42ch" }}>
-              We sent a sign-in link to{" "}
-              <span style={{ color: "var(--fg-1)", fontWeight: 600 }}>{email}</span>. It expires in
-              15 minutes.
+            <p className="kicker" style={{ color: "var(--clay-dark)", marginBottom: 10 }}>
+              Link sent
             </p>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 14, borderTop: "1px solid var(--hairline)", paddingTop: 18, marginTop: 8 }}>
-              <GhostLink onClick={() => setSent(false)}>USE A DIFFERENT EMAIL</GhostLink>
-              <GhostLink onClick={() => router.push("/play")}>PLAY WITHOUT AN ACCOUNT →</GhostLink>
+            <h1 className="auth-title" style={{ marginBottom: 12 }}>Check your email.</h1>
+            <p className="auth-body" style={{ marginBottom: 20 }}>
+              We sent a sign-in link to <strong style={{ color: "var(--ink)" }}>{email}</strong>. It
+              expires in 15 minutes.
+            </p>
+            <div
+              className="auth-actions"
+              style={{ borderTop: "1px solid rgba(59,50,44,.14)", paddingTop: 18 }}
+            >
+              <GhostLink onClick={() => setSent(false)}>Use a different email</GhostLink>
+              <GhostLink href="/play">Play without an account →</GhostLink>
             </div>
           </>
         }
@@ -381,86 +279,116 @@ export function AuthScreen({
     );
   }
 
-  // State C — expired/invalid link (initialError). State A otherwise.
+  const isMagic = mode === "magic";
+  const isCreate = passwordIntent === "create";
+
   return (
     <AuthLayout
-      brand={<BrandColumn caption="DAILY LOGIC PUZZLE" />}
       form={
-        <form onSubmit={mode === "magic" ? handleMagicLink : handlePasswordAuth} style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+        <>
+          <div className="seg-group" role="group" aria-label="Sign-in method">
+            <button
+              type="button"
+              className="seg"
+              aria-pressed={isMagic}
+              onClick={() => switchMode("magic")}
+            >
+              Email link
+            </button>
+            <button
+              type="button"
+              className="seg"
+              aria-pressed={!isMagic}
+              onClick={() => switchMode("password")}
+            >
+              Password
+            </button>
+          </div>
+
           {initialError && (
-            <div style={{ background: "var(--wrong-tint)", border: "1px solid var(--err)", borderRadius: "var(--radius-lg)", padding: "16px 18px", display: "flex", flexDirection: "column", gap: 6 }}>
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: "0.2em", color: "var(--err)" }}>LINK EXPIRED</span>
-              <span style={{ fontSize: 14.5, lineHeight: 1.55, color: "var(--fg-1)" }}>{initialError}</span>
-            </div>
+            <p className="auth-notice" role="alert" style={{ margin: 0 }}>
+              {initialError}
+            </p>
           )}
           {notice && (
-            <div style={{ background: "var(--correct-tint)", border: "1px solid var(--correct)", borderRadius: "var(--radius-lg)", padding: "16px 18px", fontSize: 14.5, lineHeight: 1.55, color: "var(--fg-1)" }}>
+            <p className="auth-notice" role="status" style={{ margin: 0 }}>
               {notice}
+            </p>
+          )}
+          {error && (
+            <p className="field-error" role="alert" style={{ margin: 0 }}>
+              {error}
+            </p>
+          )}
+
+          {isMagic ? (
+            <div>
+              <p className="kicker" style={{ marginBottom: 10 }}>Sign in · Email link</p>
+              <h1 className="auth-title" style={{ marginBottom: 12 }}>
+                {initialError ? "Let’s try that again." : "Sign in with an email link."}
+              </h1>
+              <p className="auth-body" style={{ marginBottom: 20 }}>
+                Enter your email and we&rsquo;ll send you a sign-in link.
+              </p>
+              <form onSubmit={handleMagicLink} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+                <EmailField
+                  id="auth-email"
+                  value={email}
+                  onChange={setEmail}
+                  error={error}
+                  autoFocus={!initialError}
+                />
+                <div className="auth-actions">
+                  <Button variant="butter" type="submit" disabled={loading}>
+                    {loading ? "Sending…" : "Email me a link"}
+                  </Button>
+                  <GhostLink onClick={() => router.push("/play")}>
+                    Play without an account →
+                  </GhostLink>
+                </div>
+              </form>
+            </div>
+          ) : (
+            <div>
+              <p className="kicker" style={{ marginBottom: 10 }}>
+                {isCreate ? "Create account · Password" : "Sign in · Password"}
+              </p>
+              <h1 className="auth-title" style={{ marginBottom: 12 }}>
+                {isCreate ? "Create your account." : "Sign in with your password."}
+              </h1>
+              <p className="auth-body" style={{ marginBottom: 20 }}>
+                {isCreate
+                  ? `Use a passphrase of ${PASSWORD_MIN_LENGTH} characters or more.`
+                  : "Use a saved password, or switch back to an email link any time."}
+              </p>
+              <form
+                onSubmit={handlePasswordAuth}
+                style={{ display: "flex", flexDirection: "column", gap: 18 }}
+              >
+                <EmailField id="auth-email-2" value={email} onChange={setEmail} />
+                <PasswordField
+                  value={password}
+                  onChange={setPassword}
+                  autoComplete={isCreate ? "new-password" : "current-password"}
+                />
+                <div className="auth-actions">
+                  <Button variant="butter" type="submit" disabled={loading}>
+                    {loading
+                      ? isCreate
+                        ? "Creating…"
+                        : "Checking…"
+                      : isCreate
+                        ? "Create account"
+                        : "Sign in"}
+                  </Button>
+                  <GhostLink onClick={toggleIntent}>
+                    {isCreate ? "I already have an account" : "Create an account"}
+                  </GhostLink>
+                </div>
+              </form>
             </div>
           )}
-          <AuthModeSwitch mode={mode} onModeChange={switchMode} />
-          <div style={KICKER}>{mode === "magic" ? "SIGN IN · EMAIL LINK" : passwordIntent === "sign-in" ? "SIGN IN · PASSWORD" : "CREATE ACCOUNT · PASSWORD"}</div>
-          <h1 style={HEADLINE}>
-            {initialError
-              ? "Let’s try that again."
-              : mode === "magic"
-                ? "Sign in with an email link."
-                : passwordIntent === "sign-in"
-                  ? "Sign in with your password."
-                  : "Create your account."}
-          </h1>
-          {!initialError && mode === "magic" && (
-            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--fg-3)", maxWidth: "40ch" }}>
-              Enter your email and we&rsquo;ll send a sign-in link. Sign in to sync your streak and stats.
-            </p>
-          )}
-          {!initialError && mode === "password" && (
-            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--fg-3)", maxWidth: "40ch" }}>
-              {passwordIntent === "sign-in"
-                ? "Use a saved password, or switch back to an email link any time."
-                : `Use a passphrase of ${PASSWORD_MIN_LENGTH} characters or more.`}
-            </p>
-          )}
-          {error && mode === "password" && (
-            <span style={{ fontSize: 13.5, color: "var(--err)", lineHeight: 1.4 }}>{error}</span>
-          )}
-          <EmailField value={email} onChange={setEmail} error={mode === "magic" ? error : null} autoFocus={!initialError} />
-          {mode === "password" && (
-            <PasswordField
-              value={password}
-              onChange={setPassword}
-              error={null}
-              autoComplete={passwordIntent === "sign-in" ? "current-password" : "new-password"}
-            />
-          )}
-          <Button type="submit" disabled={loading} style={{ alignSelf: "flex-start" }}>
-            {loading
-              ? mode === "magic"
-                ? "Sending…"
-                : "Checking…"
-              : mode === "magic"
-                ? initialError
-                  ? "Send a new link"
-                  : "Send link"
-                : passwordIntent === "sign-in"
-                  ? "Sign in"
-                  : "Create account"}
-          </Button>
-          {mode === "password" && (
-            <GhostLink
-              onClick={() => {
-                setPasswordIntent(passwordIntent === "sign-in" ? "create" : "sign-in");
-                setError(null);
-                setNotice(null);
-              }}
-            >
-              {passwordIntent === "sign-in" ? "CREATE AN ACCOUNT →" : "I ALREADY HAVE AN ACCOUNT →"}
-            </GhostLink>
-          )}
-          <div style={{ borderTop: "1px solid var(--hairline)", paddingTop: 18, marginTop: 4 }}>
-            <GhostLink onClick={() => router.push("/play")}>PLAY WITHOUT AN ACCOUNT →</GhostLink>
-          </div>
-        </form>
+        </>
       }
     />
   );

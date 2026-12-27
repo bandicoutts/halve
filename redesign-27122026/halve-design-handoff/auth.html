@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halve — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Karla:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Page-specific: auth split layout. Components come from tokens.css. */
+.auth-split{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:clamp(36px, 6vw, 88px);
+  max-width:1140px; margin:0 auto; padding:40px 24px 72px;
+  min-height:70dvh;
+}
+.auth-brand{
+  flex:1 1 320px; min-width:0;
+  display:flex; flex-direction:column; align-items:center; gap:20px; text-align:center;
+}
+.auth-brand svg{ width:120px; height:120px; filter:drop-shadow(0 3px 4px rgba(59,50,44,.25)); }
+.auth-brand .wordmark{ font-size:44px; }
+.auth-value{
+  font-family:var(--font-display); font-weight:600;
+  font-size:clamp(26px, 3.4vw, 34px); line-height:1.15; margin:0;
+  color:var(--ink-soft); font-variation-settings:'SOFT' 100, 'WONK' 1;
+}
+.auth-sub{ margin:0; font-size:15px; line-height:1.6; color:var(--ink-2); max-width:36ch; }
+.auth-form{
+  flex:1 1 380px; max-width:440px; min-width:0;
+  display:flex; flex-direction:column; gap:20px;
+}
+.auth-title{
+  font-family:var(--font-display); font-weight:600;
+  font-size:clamp(30px, 4vw, 38px); line-height:1.1; margin:0;
+  color:var(--ink-soft); font-variation-settings:'SOFT' 100, 'WONK' 1;
+}
+.auth-body{ margin:0; font-size:16px; line-height:1.6; color:var(--ink-2); max-width:40ch; }
+.auth-actions{ display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
+.auth-notice{
+  background:var(--card); border-radius:var(--radius-md);
+  box-shadow:var(--shadow-chip); padding:14px 18px;
+  font-size:14.5px; line-height:1.55; color:var(--ink-2);
+}
+.colophon a{ color:inherit; }
+
+/* Breakpoint system: split on desktop (≥861px). Below, the form
+   leads and the brand block collapses to the value proposition —
+   the masthead already carries the logo and wordmark, so the big
+   brand hero would only push the form down the page. Kept last so
+   these override the base rules. */
+@media (min-width:861px){
+  .auth-split{ flex-wrap:nowrap; }
+}
+@media (max-width:860px){
+  .auth-split{
+    flex-direction:column; align-items:stretch; justify-content:flex-start;
+    gap:40px; min-height:0; padding:28px 20px 56px;
+  }
+  .auth-form{ flex:1 1 auto; order:1; width:100%; margin:0 auto; }
+  .auth-brand{ flex:1 1 auto; order:2; gap:12px; }
+  .auth-brand svg, .auth-brand .wordmark{ display:none; }
+  .auth-value{ font-size:clamp(22px, 5vw, 26px); }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner wide">
+    <div class="masthead-row">
+      <a class="brand" href="home.html">
+        <svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" focusable="false"><path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/><g stroke="#FAF8F1" stroke-width="9" stroke-linecap="round"><path d="M18 41 L36 59"/><path d="M36 41 L18 59"/></g><path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/><circle cx="73" cy="50" r="12" fill="none" stroke="#FAF8F1" stroke-width="9"/></svg>
+        <h1 class="wordmark">halve</h1>
+      </a>
+      <nav class="sitenav" aria-label="Site">
+        <a href="practice.html">Practice</a>
+        <a href="archive.html">Archive</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="auth-split">
+  <div class="auth-brand">
+    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/><g stroke="#FAF8F1" stroke-width="9" stroke-linecap="round"><path d="M18 41 L36 59"/><path d="M36 41 L18 59"/></g><path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/><circle cx="73" cy="50" r="12" fill="none" stroke="#FAF8F1" stroke-width="9"/></svg>
+    <span class="wordmark">halve</span>
+    <p class="auth-value">One streak.<br>Every device.</p>
+    <p class="auth-sub">A daily logic puzzle. Sign in to sync your solves, streak and stats across the web and the app.</p>
+  </div>
+
+  <div class="auth-form" id="auth-form">
+    <div class="seg-group" role="group" aria-label="Sign-in method">
+      <button type="button" class="seg" id="seg-magic" aria-pressed="true">Email link</button>
+      <button type="button" class="seg" id="seg-password" aria-pressed="false">Password</button>
+    </div>
+
+    <div id="panel-magic">
+      <p class="kicker" style="margin-bottom:10px;">Sign in &middot; Email link</p>
+      <h2 class="auth-title" style="margin-bottom:12px;">Sign in with an email link.</h2>
+      <p class="auth-body" style="margin-bottom:20px;">Enter your email and we&rsquo;ll send you a sign-in link.</p>
+      <form id="form-magic" style="display:flex; flex-direction:column; gap:18px;">
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input class="input" id="auth-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-butter">Email me a link</button>
+          <a class="ghostlink" href="softpress.html">Play without an account &rarr;</a>
+        </div>
+      </form>
+    </div>
+
+    <div id="panel-password" hidden>
+      <p class="kicker" id="pw-kicker" style="margin-bottom:10px;">Sign in &middot; Password</p>
+      <h2 class="auth-title" id="pw-title" style="margin-bottom:12px;">Sign in with your password.</h2>
+      <p class="auth-body" id="pw-body" style="margin-bottom:20px;">Use a saved password, or switch back to an email link any time.</p>
+      <form id="form-password" style="display:flex; flex-direction:column; gap:18px;">
+        <div class="field">
+          <label for="auth-email-2">Email</label>
+          <input class="input" id="auth-email-2" type="email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input class="input" id="auth-password" type="password" placeholder="Your password" autocomplete="current-password" required>
+        </div>
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-butter" id="pw-submit">Sign in</button>
+          <button type="button" class="ghostlink" id="pw-toggle">Create an account</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="panel-sent" hidden>
+      <p class="kicker" style="color:var(--clay-dark); margin-bottom:10px;">Link sent</p>
+      <h2 class="auth-title" style="margin-bottom:12px;">Check your email.</h2>
+      <p class="auth-body" id="sent-body" style="margin-bottom:20px;"></p>
+      <div class="auth-actions" style="border-top:1px solid rgba(59,50,44,.14); padding-top:18px;">
+        <button type="button" class="ghostlink" id="sent-back">Use a different email</button>
+        <a class="ghostlink" href="softpress.html">Play without an account &rarr;</a>
+      </div>
+    </div>
+
+    <p class="auth-notice" id="auth-notice" role="status" hidden></p>
+  </div>
+</main>
+
+<footer class="colophon" style="padding-bottom:40px;">Halve &mdash; a daily logic puzzle &middot; <a href="index.html">All screens</a></footer>
+
+<script>
+(function(){
+  var mode = 'magic';          /* 'magic' | 'password' */
+  var intent = 'sign-in';      /* 'sign-in' | 'create' (password mode) */
+  var segMagic = document.getElementById('seg-magic');
+  var segPassword = document.getElementById('seg-password');
+  var panelMagic = document.getElementById('panel-magic');
+  var panelPassword = document.getElementById('panel-password');
+  var panelSent = document.getElementById('panel-sent');
+  var notice = document.getElementById('auth-notice');
+  var pwKicker = document.getElementById('pw-kicker');
+  var pwTitle = document.getElementById('pw-title');
+  var pwBody = document.getElementById('pw-body');
+  var pwSubmit = document.getElementById('pw-submit');
+  var pwToggle = document.getElementById('pw-toggle');
+  var pwPassword = document.getElementById('auth-password');
+
+  function showNotice(msg){ notice.textContent = msg; notice.hidden = false; }
+  function clearNotice(){ notice.hidden = true; }
+
+  function render(){
+    segMagic.setAttribute('aria-pressed', mode==='magic' ? 'true' : 'false');
+    segPassword.setAttribute('aria-pressed', mode==='password' ? 'true' : 'false');
+    panelMagic.hidden = mode!=='magic';
+    panelPassword.hidden = mode!=='password';
+    panelSent.hidden = true;
+    clearNotice();
+    if (mode==='password'){
+      var create = intent==='create';
+      pwKicker.textContent = create ? 'Create account \u00b7 Password' : 'Sign in \u00b7 Password';
+      pwTitle.textContent = create ? 'Create your account.' : 'Sign in with your password.';
+      pwBody.textContent = create
+        ? 'Use a passphrase of 15 characters or more.'
+        : 'Use a saved password, or switch back to an email link any time.';
+      pwSubmit.textContent = create ? 'Create account' : 'Sign in';
+      pwToggle.textContent = create ? 'I already have an account' : 'Create an account';
+      pwPassword.setAttribute('autocomplete', create ? 'new-password' : 'current-password');
+    }
+  }
+
+  segMagic.addEventListener('click', function(){ mode='magic'; render(); });
+  segPassword.addEventListener('click', function(){ mode='password'; render(); });
+  pwToggle.addEventListener('click', function(){
+    intent = intent==='create' ? 'sign-in' : 'create';
+    render();
+  });
+
+  document.getElementById('form-magic').addEventListener('submit', function(e){
+    e.preventDefault();
+    var email = document.getElementById('auth-email').value.trim();
+    if (!email) return;
+    document.getElementById('sent-body').innerHTML =
+      'We sent a sign-in link to <strong>' + email.replace(/[<>&]/g, '') + '</strong>. It expires in 15 minutes.';
+    panelMagic.hidden = true;
+    panelPassword.hidden = true;
+    panelSent.hidden = false;
+  });
+
+  document.getElementById('sent-back').addEventListener('click', render);
+
+  document.getElementById('form-password').addEventListener('submit', function(e){
+    e.preventDefault();
+    var email = document.getElementById('auth-email-2').value.trim();
+    var pw = pwPassword.value;
+    if (!email || !pw) return;
+    if (intent==='create'){
+      if (pw.length < 15){ showNotice('Use at least 15 characters.'); return; }
+      showNotice('Check ' + email.replace(/[<>&]/g, '') + ' to confirm your account.');
+    } else {
+      showNotice('That email and password do not match.');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

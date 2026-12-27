@@ -10,7 +10,7 @@ test.describe("abandon confirm", () => {
     // always carry a placed symbol) — click it to create undo history.
     await page.getByRole("button", { name: /empty$/ }).first().click();
 
-    await page.getByRole("link", { name: "Archive" }).click();
+    await page.getByRole("link", { name: "Practice" }).click();
     const dialog = page.getByRole("dialog", { name: /Leave this puzzle/ });
     await expect(dialog).toBeVisible();
     await expect(page).toHaveURL(/\/practice\/play/); // navigation was intercepted
@@ -19,9 +19,9 @@ test.describe("abandon confirm", () => {
     await expect(dialog).not.toBeVisible();
     await expect(page).toHaveURL(/\/practice\/play/);
 
-    await page.getByRole("link", { name: "Archive" }).click();
+    await page.getByRole("link", { name: "Practice" }).click();
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Leave" }).click();
-    await expect(page).toHaveURL(/\/archive$/);
+    await expect(page).toHaveURL(/\/practice$/);
   });
 });

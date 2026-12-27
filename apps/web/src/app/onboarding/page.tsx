@@ -33,5 +33,5 @@ export default async function OnboardingPage({
 
   if (profile?.display_name) redirect(next);
 
-  return <OnboardingScreen next={next} />;
+  return <OnboardingScreen next={next} displayName={user.email ?? undefined} />;
 }

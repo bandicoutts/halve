@@ -3,15 +3,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveDisplayName } from "@/app/actions/save-display-name";
 import { DISPLAY_NAME_MAX } from "@/lib/display-name";
-import { HEADER_BAR, Wordmark } from "@/components/ui/Wordmark";
+import { SiteHeader } from "@/components/ui/SiteHeader";
 import { GhostLink } from "@/components/ui/GhostLink";
 import { Button } from "@/components/ui/Button";
+import { Colophon } from "@/components/ui/Colophon";
 
 interface OnboardingScreenProps {
   next: string;
+  displayName?: string | undefined;
 }
 
-export function OnboardingScreen({ next }: OnboardingScreenProps) {
+export function OnboardingScreen({ next, displayName }: OnboardingScreenProps) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
@@ -33,7 +35,11 @@ export function OnboardingScreen({ next }: OnboardingScreenProps) {
     const result = await saveDisplayName(trimmed);
     setLoading(false);
     if (!result.ok) {
-      setError(result.invalid ? `Use ${DISPLAY_NAME_MAX} characters or fewer.` : "We couldn’t save your name. Try again.");
+      setError(
+        result.invalid
+          ? `Use ${DISPLAY_NAME_MAX} characters or fewer.`
+          : "We couldn’t save your name. Try again."
+      );
       return;
     }
     router.replace(next);
@@ -44,105 +50,54 @@ export function OnboardingScreen({ next }: OnboardingScreenProps) {
   }
 
   return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "var(--bg)" }}>
-      <header style={HEADER_BAR}>
-        <Wordmark />
-      </header>
+    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "var(--paper)" }}>
+      <SiteHeader compact isAuthenticated displayName={displayName} />
 
-      <div
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 22,
-          padding: "12px clamp(24px, 5vw, 40px) 56px",
-          textAlign: "center",
-          animation: "fadeup 0.5s var(--ease-editorial) both",
-        }}
-      >
-        <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, letterSpacing: "0.22em", color: "var(--fg-3)" }}>
-          YOUR PROFILE
-        </div>
-        <h1
-          style={{
-            fontFamily: "var(--font-serif)",
-            fontStyle: "italic",
-            fontWeight: 500,
-            fontSize: "clamp(38px, 6vw, 56px)",
-            lineHeight: 1,
-            margin: 0,
-            letterSpacing: "-0.02em",
-          }}
-        >
-          What should we call you?
-        </h1>
-        <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--fg-3)", maxWidth: "44ch" }}>
-          This appears on your stats page. You can skip this for now.
-        </p>
+      <div className="ob-wrap" style={{ flex: 1 }}>
+        <p className="kicker">Your profile</p>
+        <h1 className="ob-title">What should we call you?</h1>
+        <p className="ob-body">This appears on your stats page. You can skip this for now.</p>
 
-        <form onSubmit={handleSubmit} style={{ width: "100%", maxWidth: 440, display: "flex", flexDirection: "column", gap: 8, marginTop: 6 }}>
-          <input
-            type="text"
-            placeholder="Your name"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              if (error) setError(null);
-            }}
-            maxLength={DISPLAY_NAME_MAX}
-            autoFocus
-            autoComplete="name"
-            aria-label="Display name"
-            aria-invalid={error ? true : undefined}
-            readOnly={loading}
-            style={{
-              width: "100%",
-              background: "var(--surface)",
-              border: `1px solid ${error ? "var(--err)" : "var(--hairline)"}`,
-              borderRadius: 12,
-              padding: "16px 18px",
-              fontSize: 16,
-              color: "var(--fg-1)",
-              fontFamily: "var(--font-sans)",
-              textAlign: "center",
-              opacity: loading ? 0.6 : 1,
-            }}
-          />
-          {error ? (
-            <div style={{ display: "flex", alignItems: "center", gap: 8, alignSelf: "flex-start" }}>
-              <span style={{ width: 5, height: 5, borderRadius: "50%", background: "var(--err)", flex: "none" }} />
-              <span style={{ fontSize: 14, color: "var(--err)" }}>{error}</span>
-            </div>
-          ) : (
-            <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: "0.14em", color: "var(--fg-3)", textAlign: "right" }}>
+        <form className="ob-form" onSubmit={handleSubmit} noValidate>
+          <div className="field">
+            <label htmlFor="ob-name">Display name</label>
+            <input
+              id="ob-name"
+              className="input"
+              type="text"
+              placeholder="Your name"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (error) setError(null);
+              }}
+              maxLength={DISPLAY_NAME_MAX}
+              autoFocus
+              autoComplete="name"
+              aria-describedby="ob-count ob-error"
+              aria-invalid={error ? true : undefined}
+              readOnly={loading}
+            />
+            <span className="field-hint" id="ob-count">
               {name.length} / {DISPLAY_NAME_MAX}
-            </div>
-          )}
-
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 22, marginTop: 6 }}>
-            <Button type="submit" disabled={loading}>
-              {loading && (
-                <span
-                  style={{
-                    width: 14,
-                    height: 14,
-                    borderRadius: "50%",
-                    border: "2px solid color-mix(in srgb, var(--on-accent) 30%, transparent)",
-                    borderTopColor: "var(--on-accent)",
-                    animation: "spin .8s linear infinite",
-                    display: "inline-block",
-                  }}
-                />
-              )}
+            </span>
+            {error && (
+              <span className="field-error" id="ob-error" role="alert">
+                {error}
+              </span>
+            )}
+          </div>
+          <div className="ob-actions">
+            <Button variant="butter" type="submit" disabled={loading}>
               {loading ? "Saving…" : "Save name"}
             </Button>
-            <GhostLink type="button" onClick={skip} disabled={loading}>
-              SKIP
+            <GhostLink onClick={skip} disabled={loading}>
+              Skip for now
             </GhostLink>
           </div>
         </form>
+
+        <Colophon />
       </div>
     </div>
   );

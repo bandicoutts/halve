@@ -2,8 +2,8 @@
 import { useRouter } from "next/navigation";
 import type { Difficulty } from "@parity/engine";
 import { SiteHeader } from "@/components/ui/SiteHeader";
+import { Colophon } from "@/components/ui/Colophon";
 import { freshPracticeSlot } from "@/lib/practice-slot";
-import styles from "./PracticeScreen.module.css";
 
 interface Row {
   name: string;
@@ -42,58 +42,47 @@ export function PracticeScreen({ isAuthenticated, displayName }: PracticeScreenP
     router.push(`/practice/play?difficulty=${d}&r=${freshPracticeSlot()}`);
 
   return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "var(--bg)" }}>
+    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "var(--paper)" }}>
       <SiteHeader active="practice" isAuthenticated={isAuthenticated} displayName={displayName} />
 
-      <section
-        style={{
-          maxWidth: 900,
-          width: "100%",
-          margin: "0 auto",
-          padding: "16px clamp(20px, 4vw, 40px) 96px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "clamp(32px, 5vw, 48px)",
-          animation: "fadeup 0.45s var(--ease-editorial) both",
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, letterSpacing: "0.22em", color: "var(--fg-3)" }}>
-            PRACTICE · UNLIMITED
-          </div>
-          <h1
-            style={{
-              fontFamily: "var(--font-serif)",
-              fontStyle: "italic",
-              fontWeight: 500,
-              fontSize: "clamp(40px, 6vw, 64px)",
-              lineHeight: 1,
-              margin: 0,
-              letterSpacing: "-0.01em",
-            }}
-          >
-            Choose a difficulty.
-          </h1>
-          <p style={{ margin: "6px 0 0", fontSize: 16, lineHeight: 1.55, color: "var(--fg-3)", maxWidth: "52ch" }}>
+      <div className="stage wide">
+        <div className="practice-head">
+          <p className="kicker">Practice · Unlimited</p>
+          <h1 className="practice-title">Choose a difficulty.</h1>
+          <p className="practice-intro">
             Play as many as you like. Your streak can have the day off.
           </p>
         </div>
 
-        <div className={styles.choices}>
-          {ROWS.map((row) => (
-            <button
-              key={row.name}
-              type="button"
-              onClick={() => start(row.difficulty)}
-              className={styles.choice}
-            >
-              <span className={styles.name}>{row.name}</span>
-              <span className={styles.description}>{row.desc}</span>
-              <span className={styles.action} aria-hidden="true">PLAY <span>→</span></span>
-            </button>
-          ))}
+        <div className="practice-cols">
+          <div className="choice-list practice-list">
+            {ROWS.map((row) => (
+              <button
+                key={row.name}
+                type="button"
+                onClick={() => start(row.difficulty)}
+                className="choice"
+              >
+                <span className="choice-name">{row.name}</span>
+                <span className="choice-desc">{row.desc}</span>
+                <span className="choice-action">Play →</span>
+              </button>
+            ))}
+          </div>
+
+          <aside className="practice-side">
+            <div className="card">
+              <p className="kicker">Good to know</p>
+              <p>Every practice puzzle is freshly generated — a different one each time.</p>
+              <p>
+                Practice solves never touch your streak or stats. Your streak can have the day off.
+              </p>
+            </div>
+          </aside>
         </div>
-      </section>
+
+        <Colophon />
+      </div>
     </div>
   );
 }

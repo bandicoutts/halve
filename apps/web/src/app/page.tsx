@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { getPublicPuzzleByDate } from "@/lib/puzzle-data.server";
+import { getPublicPuzzleByDate, getPublicPuzzleDayNumber } from "@/lib/puzzle-data.server";
 import { getLocalToday } from "@/lib/local-date.server";
 import { formatDateLabel } from "@/lib/local-date";
 import { HomeScreen } from "@/components/screens/HomeScreen";
@@ -29,13 +29,15 @@ export default async function Home() {
   try {
     const supabase = await measureServer("/", "create-supabase-client", () => createClient());
 
-    const [{ data: { user } }, todayPuzzle] = await Promise.all([
+    const [{ data: { user } }, todayPuzzle, todayDayNo] = await Promise.all([
       measureServer("/", "auth.getUser", () => supabase.auth.getUser()),
       measureServer("/", "public-puzzle-cache", () => getPublicPuzzleByDate(today)),
+      measureServer("/", "day-number-cache", () => getPublicPuzzleDayNumber(today)),
     ]);
 
     isAuthenticated = !!user;
     userId = user?.id;
+    puzzleNumber = todayDayNo;
     if (todayPuzzle) {
       difficulty = todayPuzzle.difficulty;
       todayPuzzleId = todayPuzzle.id;

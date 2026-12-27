@@ -32,7 +32,7 @@ test.describe("onboarding", () => {
 
   test("SKIP FOR NOW leaves the profile unnamed and continues anyway", async ({ page }) => {
     await page.goto("/onboarding?next=%2Fstats");
-    await page.getByRole("button", { name: "SKIP FOR NOW" }).click();
+    await page.getByRole("button", { name: "Skip for now" }).click();
     await expect(page).toHaveURL(/\/stats$/);
 
     // Unnamed accounts should still reach onboarding again next time.

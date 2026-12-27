@@ -6,11 +6,11 @@ export function DailyUnavailable() {
   return (
     <MessageScreen
       mark="faint"
-      kicker="TODAY’S PUZZLE"
+      kicker="Today’s puzzle"
       headline="Today’s puzzle isn’t ready."
       body="Try again in a moment."
       primary={{ label: "Retry", onClick: () => window.location.reload() }}
-      secondary={{ label: "HOME", href: "/" }}
+      secondary={{ label: "Home", href: "/" }}
     />
   );
 }

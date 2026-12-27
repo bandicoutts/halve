@@ -1,19 +1,19 @@
 import { test, expect } from "@playwright/test";
 
-// Regression coverage for the AccountMenu/SiteHeader consolidation — desktop's
-// popover and the mobile sheet now share one SignedInMenuItems component.
+// Account controls live in the top-nav avatar on every width (no hamburger
+// sheet in the Soft toy masthead).
 test.describe("mobile nav", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("hamburger menu opens and shows the same signed-in account actions as desktop", async ({ page }) => {
+  test("account menu opens from the avatar and reaches Stats, Set password, Sign out", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("button", { name: "Your account" }).click();
 
-    await expect(page.getByRole("menuitem", { name: "STATISTICS" })).toBeVisible();
-    await expect(page.getByRole("menuitem", { name: "SET PASSWORD" })).toBeVisible();
-    await expect(page.getByRole("menuitem", { name: "SIGN OUT" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Stats" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Set password" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
 
-    await page.getByRole("menuitem", { name: "STATISTICS" }).click();
+    await page.getByRole("menuitem", { name: "Stats" }).click();
     await expect(page).toHaveURL(/\/stats$/);
   });
 });

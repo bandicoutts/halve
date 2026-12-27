@@ -2,118 +2,139 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background: var(--paper);
 }
 
 .hero {
-  flex: 1;
-  display: grid;
-  align-content: center;
-  gap: var(--space-8);
-  width: 100%;
-  max-width: 38rem;
-  margin-inline: auto;
-  padding: var(--space-6) var(--space-5) var(--space-9);
-  animation: fadeup var(--dur-slow) var(--ease-editorial) both;
+  display: flex;
+  gap: clamp(32px, 6vw, 72px);
+  align-items: center;
+  flex-wrap: wrap;
+  padding-top: 24px;
 }
 
 .copy {
+  flex: 1 1 340px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 18px;
   align-items: flex-start;
-  gap: var(--space-5);
-  min-width: 0;
-}
-
-.eyebrow {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label);
-  line-height: var(--leading-normal);
-  text-transform: uppercase;
-  color: var(--fg-3);
 }
 
 .title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-3xl);
+  line-height: 1.05;
   margin: 0;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 500;
-  font-size: var(--text-hero);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  text-wrap: balance;
+  color: var(--ink-soft);
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
 }
 
 .description {
-  max-width: 34ch;
   margin: 0;
-  color: var(--fg-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-normal);
-  text-wrap: pretty;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 44ch;
+}
+
+.solved {
+  margin: 0;
+  color: var(--clay-dark);
+  font-size: 14px;
 }
 
 .actions {
   display: flex;
   align-items: center;
+  gap: 18px;
   flex-wrap: wrap;
-  gap: var(--space-3) var(--space-5);
-}
-
-.solved {
-  margin: 0;
-  color: var(--accent-text);
-  font-size: var(--text-small);
 }
 
 .preview {
-  width: 100%;
-  max-width: 19rem;
+  flex: 1 1 300px;
+  max-width: 380px;
   margin: 0;
-  justify-self: center;
-}
-
-.board {
-  display: block;
-  width: 100%;
-  overflow: visible;
-}
-
-.edge rect {
-  fill: var(--bg);
-  stroke: var(--hairline);
-}
-
-.edge text {
-  fill: var(--fg-1);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-
-.caption {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-5);
-  color: var(--fg-2);
-  font-size: var(--text-small);
-  line-height: var(--leading-normal);
+  gap: 14px;
+  align-items: center;
 }
 
-@media (min-width: 940px) {
-  .hero {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: center;
-    max-width: 76rem;
-    gap: var(--space-10);
-    padding: var(--space-8) var(--space-7) var(--space-10);
-  }
+.previewBoard {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raise);
+  padding: 14px;
+  width: 100%;
+}
 
-  .copy { gap: var(--space-6); }
-  .preview { max-width: 27rem; }
+.previewCell {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-well);
+}
+
+.previewCell svg {
+  width: 58%;
+  height: auto;
+  display: block;
+  filter: var(--shadow-token);
+}
+
+.previewCap {
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.previewCap :global(.kicker) {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.capSigns {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.capEq {
+  color: var(--clay-dark);
+}
+
+.capNe {
+  color: var(--sage-dark);
+}
+
+@media (min-width: 861px) {
+  .hero {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 36px;
+  }
+  .copy,
+  .preview {
+    flex: 1 1 auto;
+  }
+  .preview {
+    margin: 0 auto;
+    width: 100%;
+  }
 }

@@ -32,6 +32,8 @@ export default async function PlayDatePage({ params }: Props) {
   let dayNo: number | undefined;
   let initialSolveDurationMs: number | undefined;
   let initialSolveUsedHint = false;
+  let isAuthenticated = false;
+  let displayName: string | undefined;
 
   try {
     const supabase = await measureServer("/play/[date]", "create-supabase-client", () => createClient());
@@ -44,6 +46,8 @@ export default async function PlayDatePage({ params }: Props) {
 
     puzzleRow = data;
     if (data) dayNo = count;
+    isAuthenticated = !!user;
+    displayName = user?.email ?? undefined;
 
     // Already solved this day? Tell BoardScreen so it mounts in review mode
     // instead of a fresh playable board (was always fresh, regardless of
@@ -89,6 +93,8 @@ export default async function PlayDatePage({ params }: Props) {
       backHref="/archive"
       initialSolveDurationMs={initialSolveDurationMs}
       initialSolveUsedHint={initialSolveUsedHint}
+      isAuthenticated={isAuthenticated}
+      displayName={displayName}
     />
   );
 }

@@ -14,7 +14,7 @@ test.describe("practice", () => {
     await expect(winDialog).toBeVisible();
     // Anchored to "SOLVED" — the keepsake card also shows "PRACTICE" on its
     // own, so an unanchored match is ambiguous.
-    await expect(winDialog.getByText(/^SOLVED.*PRACTICE/)).toBeVisible();
+    await expect(winDialog.getByText(/^Solved.*Practice/)).toBeVisible();
 
     const firstUrl = page.url();
     await page.getByRole("button", { name: "Another puzzle" }).click();

@@ -1,3 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Broad amber ring">
-  <circle cx="50" cy="50" r="32" fill="none" stroke="#DE5F27" stroke-width="20"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">
+  <g fill="#C96F4A">
+    <rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)"/>
+    <rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)"/>
+  </g>
 </svg>

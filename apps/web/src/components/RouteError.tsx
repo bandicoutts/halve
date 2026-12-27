@@ -39,11 +39,11 @@ export function RouteError({
   return (
     <MessageScreen
       mark="standard"
-      kicker="ERROR"
+      kicker="Error"
       headline="We couldn’t show this page."
       body={body}
       primary={{ label: "Retry", onClick: () => retry?.() }}
-      secondary={{ label: backLabel.toUpperCase(), href: backHref }}
+      secondary={{ label: backLabel, href: backHref }}
     />
   );
 }

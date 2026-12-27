@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halve — High score</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* OD-LAYOUT-PRIMITIVES v1 — structure only: display, flex/grid, overflow, wrapping, ratio, geometry.
+   Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+   Native hidden and closed-dialog states take precedence over component display rules. */
+@layer od-layout {
+  [hidden]:not([hidden="until-found" i]) { display: none !important; }
+  dialog:not([open]) { display: none !important; }
+
+  :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+
+  /* containers */
+  .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+  .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+  .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+  .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+  .od-fill    { flex: 1 1 0; min-width: 0; }
+  .od-fixed   { flex: none; }
+  .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+
+  /* stacked information: each piece is its own line — never sibling inline spans */
+  .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+  :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+  .od-tile { display: grid; grid-template-rows: auto 1fr; }
+  :where(.od-tile) > :where(*) { display: block; }
+
+  /* media keeps its intrinsic ratio by default; never a distorted or cropped
+     cover by accident. height:auto lets the ratio win over an <img height="…">
+     attribute. Cropping to a uniform box is an explicit opt-in: set --od-ratio
+     AND add .od-media-cover together (per the core rule, only where a crop is
+     deliberate — tile thumbs, decorative fills — never on full-frame content). */
+  .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+  .od-media-cover { object-fit: cover; }
+
+  /* functional inline SVG icons opt into bounded geometry; content SVGs keep their own */
+  .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+
+  /* data text only — authored copy is rewritten to its budget instead */
+  .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .od-clamp-2 { -webkit-line-clamp: 2; }
+  .od-clamp-3 { -webkit-line-clamp: 3; }
+  .od-lines-2 { min-height: calc(2 * 1.4em); }   /* block-level reservation for a shared baseline */
+  .od-nowrap  { white-space: nowrap; }           /* 数字+单位 · 价格+起 · 日期+星期 */
+  .od-keep    { word-break: keep-all; overflow-wrap: anywhere; } /* CJK labels break at spaces / <wbr> first */
+
+  /* screen skeleton (optional): bars take their own space, the middle scrolls — no padding guessed for chrome */
+  .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+
+  /* horizontal rail: the next item peeks at the edge; trailing room survives overflow */
+  .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+             padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+  .od-rail::-webkit-scrollbar { display: none; }
+  :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+  :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+
+  .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+  .od-touch  { min-width: 44px; min-height: 44px; }
+}
+:root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+/* /OD-LAYOUT-PRIMITIVES v1 */
+
+/* ── High score tokens ─────────────────────────────────────────── */
+:root{
+  --ground:#0E0E11;
+  --panel:#17171D;
+  --panel-2:#20202A;
+  --line:#2E2E38;
+  --text:#F2F0E9;
+  --dim:#9B9BA4;
+  --amber:#FFB000;          /* scoreboard amber */
+  --red:#FF4B3E;
+  --error:#FF4B3E;
+  --font-display:'Anton', sans-serif;
+  --font-mono:'Space Mono', monospace;
+}
+*{ box-sizing:border-box; }
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--text);
+  font-family:var(--font-mono);
+  font-size:14px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* scoreboard header */
+.scoreboard{ background:var(--panel); border-bottom:1px solid var(--line); }
+.sb-inner{
+  max-width:720px; margin:0 auto; padding:18px 20px 0;
+  display:flex; flex-direction:column; gap:16px;
+}
+.sb-row{
+  display:flex; justify-content:space-between; align-items:center;
+  gap:16px; flex-wrap:wrap;
+}
+.brand{ display:flex; align-items:center; gap:12px; }
+.brand svg{ width:40px; height:40px; display:block; }
+.wordmark{
+  font-family:var(--font-display); font-weight:400; font-size:28px;
+  letter-spacing:.08em; margin:0; line-height:1; text-transform:uppercase;
+}
+.backlink{
+  display:inline-block;
+  font-family:var(--font-mono); font-weight:700; font-size:11px;
+  text-transform:uppercase; letter-spacing:.1em;
+  color:var(--dim); text-decoration:none;
+  border:1px solid var(--line); padding:7px 12px;
+}
+.backlink:hover{ color:var(--amber); border-color:var(--amber); }
+.backlink:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+
+/* the numbers are the hero */
+.sb-stats{ display:flex; gap:28px; flex-wrap:wrap; padding-bottom:14px; }
+.stat{ display:grid; gap:2px; }
+.stat-label{
+  display:block;
+  font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim);
+}
+.stat-value{
+  display:block;
+  font-family:var(--font-display); font-weight:400; font-size:24px;
+  line-height:1.1; letter-spacing:.02em; font-variant-numeric:tabular-nums;
+}
+.stat-value.amber{ color:var(--amber); }
+
+/* dot-matrix rule */
+.dotrule{
+  height:6px;
+  background-image:radial-gradient(circle, var(--line) 1.2px, transparent 1.5px);
+  background-size:10px 10px;
+}
+
+/* stage */
+.stage{ max-width:640px; margin:0 auto; padding:26px 16px 64px; }
+
+.howto{
+  margin:0; text-align:center;
+  font-size:12.5px; line-height:1.9; color:var(--dim);
+}
+.howto strong{ color:var(--amber); font-weight:700; }
+
+/* board — dark cabinet */
+.board-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:14px; margin-top:22px;
+}
+.board{
+  display:grid; grid-template-columns:repeat(6, 1fr);
+  gap:7px; aspect-ratio:1;
+}
+.cellwrap{
+  position:relative; min-width:0;
+  background:var(--panel-2);
+  border:1px solid var(--line); border-radius:4px;
+}
+.cellwrap.given{ background:#262631; }
+.cellwrap.given::after{
+  content:''; position:absolute; top:5px; left:5px;
+  width:6px; height:6px; background:var(--amber);
+}
+.cell{
+  width:100%; height:100%; min-width:44px; min-height:44px;
+  display:grid; place-items:center;
+  background:transparent; border:0; padding:0;
+  cursor:pointer; color:var(--text);
+}
+.cellwrap.given .cell{ cursor:default; }
+.cell svg{ width:58%; height:auto; display:block; }
+.cellwrap.err{ outline:2px solid var(--error); outline-offset:1px; }
+.cell:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+
+/* edge readouts */
+.edge{
+  position:absolute; z-index:2;
+  min-width:18px; height:18px; padding:0 2px;
+  display:grid; place-items:center;
+  background:var(--ground);
+  font-family:var(--font-mono); font-weight:700; font-size:12px; line-height:1;
+  pointer-events:none;
+}
+.edge.h{ right:0; top:50%; transform:translate(50%,-50%); }
+.edge.v{ bottom:0; left:50%; transform:translate(-50%,50%); }
+.edge.eq{ color:var(--amber); }
+.edge.ne{ color:var(--dim); }
+
+/* status + controls */
+.status{
+  min-height:22px; margin:18px 0 0; text-align:center;
+  font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--dim);
+}
+.status.err{ color:var(--error); }
+.controls{ display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:12px; }
+.btn{
+  font-family:var(--font-mono); font-weight:700; font-size:12px;
+  text-transform:uppercase; letter-spacing:.12em;
+  color:var(--text); background:transparent;
+  border:1px solid var(--line); border-radius:0;
+  padding:12px 24px; min-height:48px; cursor:pointer;
+  transition:color .12s ease, border-color .12s ease, background-color .12s ease;
+}
+.btn:hover:not(:disabled){ color:var(--amber); border-color:var(--amber); }
+.btn:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+.btn:disabled{ opacity:.35; cursor:default; }
+#hint{ background:var(--amber); border-color:var(--amber); color:var(--ground); }
+#hint:hover:not(:disabled){ background:var(--text); border-color:var(--text); color:var(--ground); }
+
+/* win — final score panel */
+.win{
+  margin:30px auto 0; max-width:520px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:0 24px 26px; text-align:center;
+}
+.win .dotrule{ margin:0 -24px 22px; }
+.win-title{
+  font-family:var(--font-display); font-weight:400; font-size:44px;
+  letter-spacing:.04em; color:var(--amber); margin:0; line-height:1.05; text-transform:uppercase;
+}
+.win-title:focus{ outline:none; }
+.win-time{ font-size:14px; font-weight:700; margin:12px 0 0; font-variant-numeric:tabular-nums; }
+.win-note{
+  font-size:12px; color:var(--dim); margin:10px 0 22px;
+  text-transform:uppercase; letter-spacing:.08em;
+}
+
+.colophon{
+  margin-top:44px; text-align:center;
+  font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim);
+}
+
+/* solved: amber glow pulse across the cabinet */
+.board.solved .cellwrap{ animation:flash .55s ease-out both; animation-delay:calc(var(--i, 0) * 40ms); }
+@keyframes flash{
+  0%{ box-shadow:0 0 0 0 rgba(255,176,0,0); }
+  35%{ box-shadow:0 0 0 3px rgba(255,176,0,.55); }
+  100%{ box-shadow:0 0 0 0 rgba(255,176,0,0); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .board.solved .cellwrap{ animation:none; }
+  .btn{ transition:none; }
+}
+@media (max-width:480px){
+  .sb-inner{ padding:14px 14px 0; }
+  .stage{ padding:20px 12px 48px; }
+  .board-card{ padding:10px; }
+  .sb-stats{ gap:20px; }
+  .stat-value{ font-size:20px; }
+  .wordmark{ font-size:24px; }
+}
+</style>
+</head>
+<body>
+<header class="scoreboard">
+  <div class="sb-inner">
+    <div class="sb-row">
+      <div class="brand">
+        <svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" focusable="false"><rect x="7" y="7" width="86" height="86" fill="none" stroke="var(--amber)" stroke-width="5"/><text x="32" y="47" text-anchor="middle" style="font-family:var(--font-mono); font-weight:700; font-size:36px; fill:var(--text);">1</text><line x1="27" y1="80" x2="73" y2="20" stroke="var(--amber)" stroke-width="5"/><text x="68" y="92" text-anchor="middle" style="font-family:var(--font-mono); font-weight:700; font-size:36px; fill:var(--text);">2</text></svg>
+        <h1 class="wordmark">Halve</h1>
+      </div>
+      <a class="backlink" href="../index.html">&#8592; All directions</a>
+    </div>
+    <div class="sb-stats" role="group" aria-label="Puzzle status">
+      <div class="stat"><span class="stat-label">Daily</span><span class="stat-value">No. 214</span></div>
+      <div class="stat"><span class="stat-label">Level</span><span class="stat-value">Medium</span></div>
+      <div class="stat"><span class="stat-label">Time</span><span class="stat-value amber" id="timer">0:00</span></div>
+      <div class="stat"><span class="stat-label">Streak</span><span class="stat-value amber">12</span></div>
+    </div>
+    <div class="dotrule" aria-hidden="true"></div>
+  </div>
+</header>
+
+<main class="stage">
+  <p class="howto">Fill every cell with an <strong>X</strong> or an <strong>O</strong> &mdash; no three alike in a row, three of each per line. <strong>=</strong> means same, <strong>&ne;</strong> means opposite. Cells with a small amber square are given &mdash; they stay put!</p>
+
+  <div class="board-card">
+    <div id="board" class="board" role="group" aria-label="Puzzle grid, 6 by 6"></div>
+  </div>
+  <p id="status" class="status" aria-live="polite"></p>
+  <div class="controls">
+    <button id="undo" type="button" class="btn">Undo</button>
+    <button id="hint" type="button" class="btn">Hint</button>
+    <button id="restart" type="button" class="btn">Restart</button>
+  </div>
+  <section id="win" class="win" hidden aria-labelledby="win-title">
+    <div class="dotrule" aria-hidden="true"></div>
+    <h2 id="win-title" class="win-title">Cleared.</h2>
+    <p class="win-time">Solved in <span id="win-time">0:00</span></p>
+    <p id="win-note" class="win-note"></p>
+    <button id="again" type="button" class="btn">Play again</button>
+  </section>
+
+  <footer class="colophon">Halve &mdash; a daily logic puzzle &middot; High score direction</footer>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  var N = 6;
+  /* Real verified puzzle: unique solution, deduction-only (7 givens, 10 edges). */
+  var SOLUTION = [[0,0,1,1,0,1],[1,1,0,0,1,0],[0,1,1,0,0,1],[1,0,0,1,1,0],[0,1,0,1,0,1],[1,0,1,0,1,0]];
+  var GIVENS = [[null,null,null,1,null,null],[null,null,null,null,null,0],[null,1,1,null,null,null],[null,null,null,null,null,null],[null,null,null,null,0,null],[null,0,null,null,null,0]];
+  var EDGES = [
+    {o:'h',r:1,c:2,kind:'eq'},{o:'h',r:3,c:3,kind:'eq'},{o:'h',r:5,c:3,kind:'ne'},
+    {o:'v',r:0,c:3,kind:'ne'},{o:'v',r:1,c:3,kind:'eq'},{o:'v',r:2,c:3,kind:'ne'},
+    {o:'v',r:3,c:1,kind:'ne'},{o:'v',r:3,c:2,kind:'eq'},{o:'v',r:4,c:3,kind:'ne'},{o:'v',r:4,c:5,kind:'ne'}
+  ];
+
+  var SYM_NAMES = ['X', 'O'];
+  function symA(){ return '<svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" focusable="false"><path d="M30 30 L70 70 M70 30 L30 70" stroke="var(--amber)" stroke-width="14" stroke-linecap="square" fill="none"/></svg>'; }
+  function symB(){ return '<svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="25" fill="none" stroke="var(--text)" stroke-width="14"/></svg>'; }
+  var SYM = [symA, symB];
+
+  var cells = GIVENS.map(function(row){ return row.slice(); });
+  var history = [];
+  var usedHint = false;
+  var solved = false;
+  var seconds = 0;
+  var timerId = null;
+  var active = [0,0];
+
+  var boardEl = document.getElementById('board');
+  var statusEl = document.getElementById('status');
+  var timerEl = document.getElementById('timer');
+  var winEl = document.getElementById('win');
+  var winTimeEl = document.getElementById('win-time');
+  var winNoteEl = document.getElementById('win-note');
+  var undoBtn = document.getElementById('undo');
+  var hintBtn = document.getElementById('hint');
+  var restartBtn = document.getElementById('restart');
+
+  function fmt(s){ var m = Math.floor(s/60); var r = s%60; return m + ':' + (r<10?'0':'') + r; }
+
+  function cellLabel(r,c){
+    var v = cells[r][c];
+    var parts = ['Row '+(r+1)+', column '+(c+1)];
+    if (GIVENS[r][c] !== null) parts.push('given');
+    parts.push(v===null ? 'empty' : SYM_NAMES[v]);
+    EDGES.forEach(function(e){
+      if (e.r===r && e.c===c){
+        parts.push((e.kind==='eq'?'same as ':'opposite to ')+(e.o==='h'?'the cell to the right':'the cell below'));
+      }
+    });
+    return parts.join(', ');
+  }
+
+  function buildBoard(){
+    for (var r=0;r<N;r++){
+      for (var c=0;c<N;c++){
+        (function(r,c){
+          var wrap = document.createElement('div');
+          wrap.className = 'cellwrap' + (GIVENS[r][c]!==null ? ' given' : '');
+          wrap.setAttribute('data-r', r);
+          wrap.setAttribute('data-c', c);
+          wrap.style.setProperty('--i', r+c);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cell';
+          btn.setAttribute('data-r', r);
+          btn.setAttribute('data-c', c);
+          btn.tabIndex = (r===0 && c===0) ? 0 : -1;
+          btn.addEventListener('click', function(){ tap(r,c); });
+          btn.addEventListener('focus', function(){ active = [r,c]; syncTabindex(); });
+          wrap.appendChild(btn);
+          boardEl.appendChild(wrap);
+        })(r,c);
+      }
+    }
+    EDGES.forEach(function(e){
+      var wrap = boardEl.querySelector('.cellwrap[data-r="'+e.r+'"][data-c="'+e.c+'"]');
+      if (!wrap) return;
+      var cap = document.createElement('span');
+      cap.className = 'edge ' + e.o + ' ' + e.kind;
+      cap.setAttribute('aria-hidden','true');
+      cap.textContent = e.kind==='eq' ? '=' : '\u2260';
+      wrap.appendChild(cap);
+    });
+  }
+
+  function syncTabindex(){
+    var btns = boardEl.querySelectorAll('.cell');
+    for (var i=0;i<btns.length;i++){
+      var b = btns[i];
+      var r = +b.getAttribute('data-r'), c = +b.getAttribute('data-c');
+      b.tabIndex = (r===active[0] && c===active[1]) ? 0 : -1;
+    }
+  }
+
+  function computeErrors(){
+    var errs = new Set();
+    var r, c, a, b, d;
+    for (r=0;r<N;r++) for (c=0;c<N-2;c++){
+      a=cells[r][c]; b=cells[r][c+1]; d=cells[r][c+2];
+      if (a!==null && a===b && b===d){ errs.add(r+'-'+c); errs.add(r+'-'+(c+1)); errs.add(r+'-'+(c+2)); }
+    }
+    for (c=0;c<N;c++) for (r=0;r<N-2;r++){
+      a=cells[r][c]; b=cells[r+1][c]; d=cells[r+2][c];
+      if (a!==null && a===b && b===d){ errs.add(r+'-'+c); errs.add((r+1)+'-'+c); errs.add((r+2)+'-'+c); }
+    }
+    for (r=0;r<N;r++){
+      [0,1].forEach(function(sym){
+        var count = 0;
+        for (c=0;c<N;c++) if (cells[r][c]===sym) count++;
+        if (count>3) for (c=0;c<N;c++) if (cells[r][c]===sym) errs.add(r+'-'+c);
+      });
+    }
+    for (c=0;c<N;c++){
+      [0,1].forEach(function(sym){
+        var count = 0;
+        for (r=0;r<N;r++) if (cells[r][c]===sym) count++;
+        if (count>3) for (r=0;r<N;r++) if (cells[r][c]===sym) errs.add(r+'-'+c);
+      });
+    }
+    EDGES.forEach(function(e){
+      var r2 = e.o==='h' ? e.r : e.r+1;
+      var c2 = e.o==='h' ? e.c+1 : e.c;
+      var v1 = cells[e.r][e.c], v2 = cells[r2][c2];
+      if (v1!==null && v2!==null && ((e.kind==='eq' && v1!==v2) || (e.kind==='ne' && v1===v2))){
+        errs.add(e.r+'-'+e.c); errs.add(r2+'-'+c2);
+      }
+    });
+    return errs;
+  }
+
+  function render(){
+    var btns = boardEl.querySelectorAll('.cell');
+    for (var i=0;i<btns.length;i++){
+      var b = btns[i];
+      var r = +b.getAttribute('data-r'), c = +b.getAttribute('data-c');
+      var v = cells[r][c];
+      b.innerHTML = v===null ? '' : SYM[v]();
+      b.setAttribute('aria-label', cellLabel(r,c));
+    }
+    var errs = computeErrors();
+    var wraps = boardEl.querySelectorAll('.cellwrap');
+    for (var j=0;j<wraps.length;j++){
+      var w = wraps[j];
+      var wr = +w.getAttribute('data-r'), wc = +w.getAttribute('data-c');
+      w.classList.toggle('err', errs.has(wr+'-'+wc));
+    }
+    undoBtn.disabled = history.length===0 || solved;
+    hintBtn.disabled = solved || isFull();
+    if (solved){
+      statusEl.textContent = 'Solved!';
+      statusEl.classList.remove('err');
+    } else if (errs.size>0){
+      statusEl.textContent = 'Oops \u2014 some cells break a rule. Check the red outlines!';
+      statusEl.classList.add('err');
+    } else {
+      statusEl.textContent = '';
+      statusEl.classList.remove('err');
+    }
+  }
+
+  function isFull(){
+    for (var r=0;r<N;r++) for (var c=0;c<N;c++) if (cells[r][c]===null) return false;
+    return true;
+  }
+
+  function tap(r,c){
+    if (solved || GIVENS[r][c]!==null) return;
+    var prev = cells[r][c];
+    cells[r][c] = prev===null ? 0 : (prev===0 ? 1 : null);
+    history.push({r:r, c:c, prev:prev});
+    afterChange();
+  }
+
+  function afterChange(){
+    render();
+    if (!solved && isFull() && computeErrors().size===0) win();
+  }
+
+  function win(){
+    solved = true;
+    stopTimer();
+    boardEl.classList.add('solved');
+    winTimeEl.textContent = fmt(seconds);
+    winNoteEl.textContent = usedHint ? 'Solved with a hint \u2014 still counts!' : 'No hints needed. Nice solving!';
+    winEl.hidden = false;
+    render();
+    var title = winEl.querySelector('.win-title');
+    if (title){ title.tabIndex = -1; title.focus(); }
+  }
+
+  function undo(){
+    if (solved || history.length===0) return;
+    var last = history.pop();
+    cells[last.r][last.c] = last.prev;
+    render();
+  }
+
+  function hint(){
+    if (solved) return;
+    var empties = [];
+    for (var r=0;r<N;r++) for (var c=0;c<N;c++){
+      if (cells[r][c]===null && GIVENS[r][c]===null) empties.push([r,c]);
+    }
+    if (empties.length===0) return;
+    var pick = empties[Math.floor(Math.random()*empties.length)];
+    history.push({r:pick[0], c:pick[1], prev:cells[pick[0]][pick[1]]});
+    cells[pick[0]][pick[1]] = SOLUTION[pick[0]][pick[1]];
+    usedHint = true;
+    afterChange();
+  }
+
+  function restart(){
+    cells = GIVENS.map(function(row){ return row.slice(); });
+    history = [];
+    usedHint = false;
+    solved = false;
+    boardEl.classList.remove('solved');
+    winEl.hidden = true;
+    seconds = 0;
+    timerEl.textContent = fmt(0);
+    startTimer();
+    render();
+  }
+
+  function startTimer(){
+    stopTimer();
+    timerId = setInterval(function(){
+      if (!solved){ seconds++; timerEl.textContent = fmt(seconds); }
+    }, 1000);
+  }
+  function stopTimer(){
+    if (timerId!==null){ clearInterval(timerId); timerId = null; }
+  }
+
+  boardEl.addEventListener('keydown', function(e){
+    var d = {ArrowRight:[0,1], ArrowLeft:[0,-1], ArrowDown:[1,0], ArrowUp:[-1,0]}[e.key];
+    if (!d) return;
+    var t = e.target.closest ? e.target.closest('.cell') : null;
+    if (!t) return;
+    var r = +t.getAttribute('data-r'), c = +t.getAttribute('data-c');
+    var nr = Math.min(N-1, Math.max(0, r+d[0]));
+    var nc = Math.min(N-1, Math.max(0, c+d[1]));
+    if (nr===r && nc===c) return;
+    e.preventDefault();
+    active = [nr,nc];
+    syncTabindex();
+    var next = boardEl.querySelector('.cell[data-r="'+nr+'"][data-c="'+nc+'"]');
+    if (next) next.focus();
+  });
+
+  buildBoard();
+  render();
+  startTimer();
+  undoBtn.addEventListener('click', undo);
+  hintBtn.addEventListener('click', hint);
+  restartBtn.addEventListener('click', restart);
+  document.getElementById('again').addEventListener('click', restart);
+})();
+</script>
+</body>
+</html>

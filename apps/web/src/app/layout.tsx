@@ -1,37 +1,37 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Newsreader, Spline_Sans_Mono } from "next/font/google";
-import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { Fraunces, Karla, Space_Mono } from "next/font/google";
 import { LocalDateSetter } from "@/components/providers/LocalDateSetter";
 import "./globals.css";
 
-// Body / UI
-const instrumentSans = Instrument_Sans({
+// Display — Fraunces with the SOFT and WONK axes (locked Soft toy direction).
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-// Editorial display headlines — used italic
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: "variable",
   style: ["normal", "italic"],
-  variable: "--font-serif",
+  axes: ["SOFT", "WONK"],
+  variable: "--font-fraunces",
   display: "swap",
 });
 
-// Labels, kickers, timer (tabular)
-const splineSansMono = Spline_Sans_Mono({
+// Body / UI
+const karla = Karla({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
+  weight: ["400", "700"],
+  variable: "--font-karla",
+  display: "swap",
+});
+
+// Labels, readouts, timers (tabular)
+const spaceMono = Space_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-space-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Halve",
-  description: "A daily logic puzzle with two distinct rings and one solution to find by deduction.",
+  description: "A daily logic puzzle with crosses and rings and one solution to find by deduction.",
 };
 
 export default function RootLayout({
@@ -42,26 +42,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSans.variable} ${newsreader.variable} ${splineSansMono.variable} h-full`}
+      className={`${fraunces.variable} ${karla.variable} ${spaceMono.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("halve-theme");if(t==="dark"||(t==null&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}`,
-          }}
-        />
-      </head>
-      <body className="min-h-full flex flex-col antialiased">
+      <body>
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
-        <ThemeProvider>
-          <LocalDateSetter />
-          <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col">
-            {children}
-          </main>
-        </ThemeProvider>
+        <LocalDateSetter />
+        <main id="main-content" tabIndex={-1}>
+          {children}
+        </main>
       </body>
     </html>
   );

@@ -1,91 +1,35 @@
 @import "@parity/design/tokens.css";
-@import "tailwindcss";
 
-/* Map design tokens to Tailwind v4 theme utilities */
-@theme inline {
-  /* Font */
-  --font-serif: var(--font-serif);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-num: var(--font-num);
-
-  /* Colors — semantic tokens */
-  --color-bg: var(--bg);
-  --color-bg-sunken: var(--bg-sunken);
-  --color-surface: var(--surface);
-  --color-surface-raised: var(--surface-raised);
-  --color-fg-1: var(--fg-1);
-  --color-fg-2: var(--fg-2);
-  --color-fg-3: var(--fg-3);
-  --color-hairline: var(--hairline);
-  --color-hairline-2: var(--hairline-2);
-  --color-accent: var(--accent);
-  --color-accent-strong: var(--accent-strong);
-  --color-accent-tint: var(--accent-tint);
-  --color-on-accent: var(--on-accent);
-  --color-symbol-a: var(--symbol-a);
-  --color-symbol-b: var(--symbol-b);
-  --color-correct: var(--correct);
-  --color-correct-tint: var(--correct-tint);
-  --color-wrong: var(--wrong);
-  --color-wrong-tint: var(--wrong-tint);
-
-  /* Spacing — 8pt system */
-  --spacing-0: 0px;
-  --spacing-1: 4px;
-  --spacing-2: 8px;
-  --spacing-3: 12px;
-  --spacing-4: 16px;
-  --spacing-5: 24px;
-  --spacing-6: 32px;
-  --spacing-7: 40px;
-  --spacing-8: 48px;
-  --spacing-9: 64px;
-  --spacing-10: 80px;
-  --spacing-11: 96px;
-
-  /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-cell: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
-  --radius-full: 999px;
-
-  /* Shadows */
-  --shadow-sm: var(--shadow-sm);
-  --shadow-md: var(--shadow-md);
-  --shadow-lg: var(--shadow-lg);
-  --shadow-cell: var(--shadow-cell);
+/* Wire next/font families into the design-token font roles. The token file is
+   the single source of change; these only bind its roles to the self-hosted
+   next/font files. */
+:root {
+  --font-display: var(--font-fraunces), 'Fraunces', serif;
+  --font-body: var(--font-karla), 'Karla', sans-serif;
+  --font-mono: var(--font-space-mono), 'Space Mono', monospace;
 }
 
-/* Base — override Next.js defaults */
-html {
-  -webkit-text-size-adjust: 100%;
-  height: 100%;
-}
-
+html,
 body {
-  font-family: var(--font-sans);
-  background: var(--bg);
-  color: var(--fg-1);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
   min-height: 100%;
 }
 
-::selection {
-  background: var(--accent-tint);
-  color: var(--fg-1);
+body {
+  display: flex;
+  flex-direction: column;
 }
 
-/* Tabular nums utility for timer/stats */
-.tnum {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1, "ss01" 1;
+#main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Visually hidden — present for screen readers, removed from visual flow */
+main#main-content:focus {
+  outline: none;
+}
+
+/* Visually hidden — present for screen readers, removed from visual flow. */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -98,7 +42,7 @@ body {
   border: 0;
 }
 
-/* Skip-to-content link — hidden until focused, then anchored top-left */
+/* Skip-to-content link — hidden until focused, then anchored top-left. */
 .skip-link {
   position: fixed;
   top: 12px;
@@ -106,249 +50,352 @@ body {
   z-index: 1000;
   padding: 10px 16px;
   background: var(--surface);
-  color: var(--fg-1);
-  border: 1px solid var(--hairline-2);
-  border-radius: var(--radius-md);
-  font-family: var(--font-sans);
-  font-size: var(--text-small);
-  font-weight: 600;
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
   text-decoration: none;
-  transform: translateY(-150%);
-  transition: transform 0.18s ease;
+  transform: translateY(-200%);
+  transition: transform var(--dur-med) ease;
 }
+
 .skip-link:focus {
   transform: translateY(0);
-}
-/* The <main> focus target should not paint a ring when reached via skip link */
-main:focus {
-  outline: none;
-}
-
-/* Input accent caret + themed placeholder */
-input { caret-color: var(--accent); }
-input::placeholder { color: var(--fg-3); opacity: 1; }
-
-/* Cell pop animation on symbol placement */
-@keyframes cell-pop {
-  from { opacity: 0.45; transform: scale(0.82); }
-  to   { opacity: 1;    transform: none; }
-}
-
-/* Solve settle — a quiet diagonal wave when the board is completed. The board
-   is the reward, so this is one tactile lift per cell, never a celebration. */
-@keyframes cell-settle {
-  0%   { transform: scale(1); }
-  40%  { transform: scale(1.05); }
-  100% { transform: scale(1); }
-}
-
-/* Screen fade-in — pure opacity, no translate, so skeleton→content is seamless */
-@keyframes fade-up {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-/* Editorial screen entrance — opacity + gentle rise (used on redesigned screens) */
-@keyframes fadeup {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Hero mark — the split circle breathes apart and back (home) */
-@keyframes driftL { from { transform: translateX(0); } to { transform: translateX(-8px); } }
-@keyframes driftR { from { transform: translateX(0); } to { transform: translateX(8px); } }
-
-/* Solve wave — one tactile lift per cell, diagonally staggered on completion */
-@keyframes solvepop {
-  0%   { transform: scale(1); }
-  40%  { transform: scale(1.24); }
-  100% { transform: scale(1); }
-}
-
-/* Hint reveal — a placed symbol springs into being */
-@keyframes hintpulse {
-  0%   { transform: scale(0.4); opacity: 0; }
-  60%  { transform: scale(1.12); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-/* Spinner — used by in-progress buttons (e.g. onboarding "Saving…") */
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* Skeleton breathe — the redesigned loading placeholders pulse on --plate */
-@keyframes breathe {
-  0%, 100% { opacity: 0.5; }
-  50%      { opacity: 1; }
-}
-
-/* Soft fade for card transitions */
-@keyframes lm-fade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-/* Win settle — gentle scale-in with slight overshoot */
-@keyframes lm-settle {
-  from { opacity: 0; transform: scale(0.7); }
-  to   { opacity: 1; transform: scale(1); }
-}
-
-/* Brand mark entrance — transform-only spring (never leaves screen invisible) */
-@keyframes win-mark {
-  from { transform: scale(0.55); }
-  to   { transform: scale(1); }
-}
-
-/* Keepsake card entrance — transform-only */
-@keyframes win-settle {
-  from { transform: translateY(14px) scale(0.97); }
-  to   { transform: none; }
-}
-
-/* Tutorial step transition — transform-only */
-@keyframes tut-fade {
-  from { transform: translateY(8px); }
-  to   { transform: none; }
-}
-
-/* Skeleton loading pulse */
-@keyframes skeleton-pulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.45; }
-}
-
-/* hv-pulse — breathing skeleton (matches skeleton-pulse, kept as alias) */
-@keyframes hv-pulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.42; }
-}
-
-/* Skeleton placeholder block — bg-sunken, gentle breathing pulse */
-.hv-skel {
-  background: var(--bg-sunken);
-  border-radius: var(--radius-sm);
-  animation: hv-pulse 1.5s ease-in-out infinite;
-}
-
-/* Remove browser tap highlight; add custom focus ring */
-a, button { -webkit-tap-highlight-color: transparent; }
-
-/* Expands the invisible tap/click target of the 30px circular icon buttons
-   (theme toggle, hamburger, account menu trigger) to the 44px platform
-   touch-target convention, WITHOUT changing their 30px visual size — the
-   ::before extends 7px past each edge (30 + 7*2 = 44) and, as generated
-   content of the button, still counts as part of it for hit-testing. */
-.hv-tap44 { position: relative; }
-.hv-tap44::before { content: ""; position: absolute; inset: -7px; }
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Small app-level helpers that sit alongside the shared token classes. */
+.ghostlink:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.colophon a {
+  color: inherit;
+}
+
+.visually-hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Account menu also contains a native button (Sign out) — match the anchor style. */
+.account-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border: 0;
   border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.account-menu button:hover {
+  background: var(--card);
+  color: var(--ink);
+}
+.account-menu button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -1px;
 }
 
-/* Theme toggle — the thumb position and visible icon are driven by the `.dark`
-   class (set pre-paint by the inline script in layout.tsx), NOT by React state,
-   so the control is correct from the first paint with no hydration mismatch or
-   desynced first click. The thumb slides via transform (54px track − 26px thumb
-   = 28px travel) and respects reduced-motion via the rule below. */
-/* Expand the tap target to >=44px (AAA) without enlarging the 32px pill. */
-.theme-toggle { position: relative; }
-.theme-toggle::before { content: ""; position: absolute; inset: -6px; }
-.theme-toggle .tt-thumb {
-  transform: translateX(0);
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+/* Page-specific play screen helper (from the play mockup). */
+.rules-open {
+  margin: 14px 0 0;
+  text-align: center;
 }
-.dark .theme-toggle .tt-thumb {
-  transform: translateX(28px);
-}
-.tt-icon { line-height: 0; }
-.tt-icon--dark { display: none; }
-.tt-icon--light { display: inline-flex; }
-.dark .tt-icon--light { display: none; }
-.dark .tt-icon--dark { display: inline-flex; }
 
-/* Editorial header theme toggle — a split-circle glyph that rotates 180° between
-   themes. Like .tt-thumb, the rotation is driven by the `.dark` class (set
-   pre-paint in layout.tsx), never by React state, so it is correct on first
-   paint with no hydration mismatch. */
-.theme-glyph {
-  transform: rotate(0deg);
-  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.5, 1);
-}
-.dark .theme-glyph { transform: rotate(180deg); }
-
-/* ============================================================
-   RESPONSIVE — editorial split layout + header nav
-   ============================================================ */
-
-/* Two-column "editorial split" (home hero, auth). Below the breakpoint it is a
-   single stacked column with the decorative aside on top (column-reverse); at
-   and above it, a side-by-side layout with a hairline divider between. The
-   divider only EXISTS in the two-column layout, so it can never strand as a
-   floating hairline mid-wrap (the old flex-wrap approach did). */
-.hv-split {
+/* Win reveal layout (from the win mockup). */
+.win-hero {
   display: flex;
-  flex-direction: column-reverse;
-  align-items: stretch;
-  /* Stacked: a centered, phone-width column so medium screens aren't a
-     left-pinned block with a big empty right half. */
-  max-width: 620px;
-  margin-inline: auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(36px, 6vw, 88px);
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
 }
-.hv-split > * { min-width: 0; }
-.hv-split-rule { display: none; }
-
-@media (min-width: 940px) {
-  .hv-split { flex-direction: row; max-width: var(--split-max, 1280px); }
-  .hv-split-main { flex: 1 1 var(--split-main, 480px); }
-  .hv-split-aside { flex: 1 1 var(--split-aside, 380px); }
-  .hv-split-rule {
-    display: block;
-    flex: 0 0 1px;
-    align-self: stretch;
-    background: var(--hairline);
-    margin: clamp(24px, 4vw, 48px) 0;
-  }
-}
-
-/* Stats streak band — same idea at a smaller breakpoint: stacked below 720px
-   (divider hidden), streak beside the stat-cards above it. */
-.hv-band {
+.win-reveal {
+  flex: 1 1 400px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  gap: 20px;
+  align-items: flex-start;
 }
-.hv-band-rule { display: none; }
-@media (min-width: 720px) {
-  .hv-band { flex-direction: row; }
-  .hv-band-main { flex: 1 1 300px; }
-  .hv-band-aside { flex: 1 1 320px; }
-  .hv-band-rule { display: block; flex: 0 0 1px; background: var(--hairline); }
+.win-meta {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-2);
+  line-height: 1.5;
 }
-
-/* Header nav: the full inline nav on ≥560px, a hamburger + dropdown below it
-   (the inline links + auth used to overflow / wrap awkwardly on phones). */
-.hv-nav-desktop {
+.win-stat {
+  display: inline-block;
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--butter);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-chip);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.win-actions {
   display: flex;
-  align-items: center;
-  gap: clamp(14px, 2.6vw, 22px);
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
 }
-.hv-nav-burger { display: none; }
-@media (max-width: 560px) {
-  .hv-nav-desktop { display: none; }
-  .hv-nav-burger { display: flex; }
+.win-status {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.win-keepsake {
+  flex: 1 1 300px;
+  max-width: 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.win-keepsake .kicker {
+  text-align: center;
+}
+@media (min-width: 861px) {
+  .win-hero {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 860px) {
+  .win-hero {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 40px;
+    padding-top: 28px;
+  }
+  .win-reveal,
+  .win-keepsake {
+    flex: 1 1 auto;
+  }
+  .win-keepsake {
+    margin: 0 auto;
+    width: 100%;
+  }
 }
 
-/* Respect reduced-motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+/* Cell hover affordance on interactive wells. */
+.cellwrap:not(.given) .cell:hover {
+  background: var(--hover);
+  border-radius: inherit;
+}
+
+/* ── Archive screen layout ─────────────────────────────────────── */
+.archive-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+.archive-title {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: var(--text-3xl); line-height: 1.05; margin: 0;
+  color: var(--ink-soft); font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+.archive-intro { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-2); max-width: 52ch; }
+.archive-cols { display: flex; gap: clamp(24px, 4vw, 48px); flex-wrap: wrap; }
+.archive-cal { flex: 1 1 480px; min-width: 0; }
+.archive-side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.glance-rows { display: flex; flex-direction: column; gap: 16px; margin: 18px 0 22px; }
+.archive-side .card { flex: 1; display: flex; flex-direction: column; }
+.archive-side .glance-rows { flex: 1; justify-content: center; }
+.glance-row { display: flex; align-items: baseline; gap: 14px; }
+.glance-row .stat-value { font-size: 28px; }
+@media (min-width: 861px) {
+  .archive-cols { flex-wrap: nowrap; }
+  .archive-side { flex: 0 1 340px; }
+}
+@media (max-width: 860px) {
+  .archive-cols { flex-direction: column; }
+  .archive-cal, .archive-side { flex: 1 1 auto; }
+}
+
+/* ── Practice screen layout ────────────────────────────────────── */
+.practice-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+.practice-title {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: var(--text-3xl); line-height: 1.05; margin: 0;
+  color: var(--ink-soft); font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+.practice-intro { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); max-width: 52ch; }
+.practice-cols { display: flex; gap: clamp(24px, 4vw, 48px); flex-wrap: wrap; }
+.practice-list { flex: 1 1 480px; min-width: 0; }
+.practice-side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; }
+.practice-side .card { flex: 1; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+.practice-side p { margin: 0; font-size: 14.5px; line-height: 1.65; color: var(--ink-2); }
+@media (min-width: 861px) {
+  .practice-cols { flex-wrap: nowrap; }
+  .practice-side { flex: 0 1 340px; }
+}
+@media (max-width: 860px) {
+  .practice-cols { flex-direction: column; }
+  .practice-list, .practice-side { flex: 1 1 auto; }
+}
+
+/* ── Stats screen layout ───────────────────────────────────────── */
+.stats-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 18px; flex-wrap: wrap; margin-bottom: 32px;
+}
+.stats-id { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.stats-name {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(40px, 6vw, 56px); line-height: 1; margin: 0;
+  color: var(--ink-soft); font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+.stats-cols { display: flex; flex-wrap: wrap; gap: clamp(36px, 6vw, 72px); }
+.stats-col { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.col-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.col-sub { font-size: 13px; color: var(--ink-3); margin: 0; }
+@media (min-width: 861px) {
+  .stats-cols { flex-wrap: nowrap; }
+  .stats-col { flex: 1 1 0; }
+}
+@media (max-width: 860px) {
+  .stats-cols { flex-direction: column; }
+  .stats-col { flex: 1 1 auto; }
+}
+
+/* ── Tutorial beats ────────────────────────────────────────────── */
+.tut-wrap {
+  max-width: 1140px; margin: 0 auto; padding: 24px 20px 64px;
+  display: flex; flex-direction: column; gap: 28px; min-height: 72dvh;
+}
+.tut-progress { display: flex; align-items: center; gap: 14px; }
+.tut-bars { display: flex; gap: 6px; }
+.tut-bars span { width: 36px; height: 3px; border-radius: 2px; background: rgba(59,50,44,.15); }
+.tut-bars span.done { background: var(--clay); opacity: .45; }
+.tut-bars span.now { background: var(--clay); }
+.tut-beat { display: none; flex: 1; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.tut-beat.active { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.tut-copy { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; min-width: 0; }
+.tut-title {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(34px, 5vw, 48px); line-height: 1.05; margin: 0;
+  color: var(--ink-soft); font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+.tut-body { margin: 0; font-size: 16.5px; line-height: 1.65; color: var(--ink-2); max-width: 52ch; }
+.tut-body strong { color: var(--ink); }
+.tut-art { display: flex; gap: clamp(24px, 5vw, 56px); align-items: center; justify-content: center; flex-wrap: wrap; padding: 16px 0; min-width: 0; }
+.tut-symbol { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.tut-symbol svg { width: 110px; height: 110px; filter: var(--shadow-token); }
+.tut-nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.sc {
+  width: clamp(44px, 13vw, 56px); aspect-ratio: 1;
+  display: grid; place-items: center;
+  background: var(--surface); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-well); border: 0; padding: 0;
+}
+button.sc { cursor: pointer; }
+button.sc:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sc svg { width: 56%; height: auto; filter: var(--shadow-token); }
+.sc.bad { outline: 3px solid var(--error); outline-offset: 2px; }
+.strip { display: flex; gap: 6px; }
+.strip-block { display: flex; flex-direction: column; align-items: center; }
+.strip-label {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-3); margin-top: 12px; text-align: center;
+}
+.pair-demo { display: flex; flex-direction: column; gap: 26px; align-items: center; }
+.pair { display: flex; gap: 6px; position: relative; }
+.pair .sc { width: 64px; }
+.pair .edge { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+.tut-feedback { min-height: 24px; margin: 0; font-weight: 700; font-size: 14.5px; color: var(--ink-2); }
+.tut-feedback.err { color: var(--error); }
+.tut-feedback.ok { color: var(--sage-dark); }
+@media (max-width: 860px) {
+  .tut-beat.active { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .tut-wrap { padding: 20px 12px 48px; }
+  .strip { gap: 4px; }
+}
+
+/* ── Auth split layout ─────────────────────────────────────────── */
+.auth-split {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: clamp(36px, 6vw, 88px);
+  max-width: 1140px; margin: 0 auto; padding: 40px 24px 72px;
+  min-height: 70dvh;
+}
+.auth-brand {
+  flex: 1 1 320px; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center;
+}
+.auth-brand svg { width: 120px; height: 120px; filter: drop-shadow(0 3px 4px rgba(59,50,44,.25)); }
+.auth-brand .wordmark { font-size: 44px; }
+.auth-value {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(26px, 3.4vw, 34px); line-height: 1.15; margin: 0;
+  color: var(--ink-soft); font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+.auth-sub { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-2); max-width: 36ch; }
+.auth-form {
+  flex: 1 1 380px; max-width: 440px; min-width: 0;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.auth-title {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(30px, 4vw, 38px); line-height: 1.1; margin: 0;
+  color: var(--ink-soft); font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+.auth-body { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-2); max-width: 40ch; }
+.auth-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.auth-notice {
+  background: var(--card); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-chip); padding: 14px 18px;
+  font-size: 14.5px; line-height: 1.55; color: var(--ink-2);
+}
+@media (min-width: 861px) {
+  .auth-split { flex-wrap: nowrap; }
+}
+@media (max-width: 860px) {
+  .auth-split {
+    flex-direction: column; align-items: stretch; justify-content: flex-start;
+    gap: 40px; min-height: 0; padding: 28px 20px 56px;
   }
+  .auth-form { flex: 1 1 auto; order: 1; width: 100%; margin: 0 auto; }
+  .auth-brand { flex: 1 1 auto; order: 2; gap: 12px; }
+  .auth-brand svg, .auth-brand .wordmark { display: none; }
+  .auth-value { font-size: clamp(22px, 5vw, 26px); }
+}
+
+/* ── Onboarding center layout ──────────────────────────────────── */
+.ob-wrap {
+  min-height: 72dvh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 20px;
+  text-align: center; padding: 40px 24px 64px;
+}
+.ob-title {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(38px, 6vw, 56px); line-height: 1.05; margin: 0;
+  color: var(--ink-soft); font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+.ob-body { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-2); max-width: 44ch; }
+.ob-form { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; margin-top: 8px; text-align: left; }
+.ob-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
 }

@@ -1,13 +1,23 @@
 interface SymbolProps {
-  size?: number;
+  size?: number | string;
   style?: React.CSSProperties;
+  className?: string;
 }
 
-/** Symbol A — the broad amber ring with a smaller, transparent aperture. */
-export function SymbolA({ size = 20, style }: SymbolProps) {
+/** Symbol A — the clay cross (X). Flat matte, tight contact shadow applied by its well. */
+export function SymbolA({ size, style, className }: SymbolProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" style={style}>
-      <circle cx="50" cy="50" r="32" fill="none" stroke="var(--symbol-a)" strokeWidth="20" />
+    <svg
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+      style={{ display: "block", ...(size !== undefined ? { width: size, height: size } : null), ...style }}
+    >
+      <g fill="var(--clay)">
+        <rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(45 50 50)" />
+        <rect x="39" y="7" width="22" height="86" rx="11" transform="rotate(-45 50 50)" />
+      </g>
     </svg>
   );
 }

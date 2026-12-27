@@ -1,12 +1,11 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { Mark } from "@/components/symbols/Mark";
 import { Button } from "@/components/ui/Button";
+import { Colophon } from "@/components/ui/Colophon";
 import { formatDateLabel } from "@/lib/local-date";
-
-// ─── Types ───────────────────────────────────────────────────────────────────
 
 export interface ArchiveDayEntry {
   id: string;
@@ -29,111 +28,59 @@ export interface ArchiveMonth {
 export interface ArchiveScreenProps {
   months: ArchiveMonth[];
   initialId?: string | undefined;
+  today?: string | undefined;
+  streak?: number | undefined;
   isAuthenticated?: boolean | undefined;
   displayName?: string | undefined;
 }
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"] as const;
+const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
-// ─── Legend ───────────────────────────────────────────────────────────────────
-
-function LegendRow({ swatch, label }: { swatch: React.ReactNode; label: string }) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      {swatch}
-      <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: "0.14em", color: "var(--fg-3)" }}>
-        {label}
-      </span>
-    </div>
-  );
+function ordinal(n: number): string {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  switch (n % 10) {
+    case 1:
+      return `${n}st`;
+    case 2:
+      return `${n}nd`;
+    case 3:
+      return `${n}rd`;
+    default:
+      return `${n}th`;
+  }
 }
-
-// ─── Nav arrow ────────────────────────────────────────────────────────────────
 
 function NavArrow({ dir, disabled, onClick }: { dir: "prev" | "next"; disabled: boolean; onClick: () => void }) {
   return (
     <button
+      type="button"
+      className="cal-arrow"
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
       aria-label={dir === "prev" ? "Previous month" : "Next month"}
-      style={{
-        width: 44,
-        height: 44,
-        borderRadius: "50%",
-        flex: "none",
-        border: "1px solid var(--hairline)",
-        background: "none",
-        color: "inherit",
-        fontSize: 16,
-        cursor: disabled ? "default" : "pointer",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        opacity: disabled ? 0.3 : 1,
-        transition: "border-color 0.2s, color 0.2s",
-      }}
-      onMouseEnter={(e) => {
-        if (disabled) return;
-        e.currentTarget.style.borderColor = "var(--accent)";
-        e.currentTarget.style.color = "var(--accent-text)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = "var(--hairline)";
-        e.currentTarget.style.color = "inherit";
-      }}
     >
       {dir === "prev" ? "←" : "→"}
     </button>
   );
 }
 
-// ─── Calendar cell ────────────────────────────────────────────────────────────
-
-function DayCell({ entry, onPlay }: { entry: ArchiveDayEntry; onPlay: () => void }) {
-  const base: React.CSSProperties = {
-    width: "100%",
-    aspectRatio: "1",
-    borderRadius: "50%",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontFamily: "var(--font-mono)",
-    fontSize: "clamp(12px, 2.2vw, 14px)",
-    fontVariantNumeric: "tabular-nums",
-    padding: 0,
-    background: "transparent",
-    border: "1.5px solid transparent",
-    color: "var(--fg-1)",
-    cursor: "pointer",
-    transition: "transform 0.15s ease, border-color 0.15s ease, background 0.15s ease",
-    WebkitTapHighlightColor: "transparent",
-  };
-
-  let style = base;
-  if (entry.isToday) {
-    style = entry.solved
-      ? { ...base, background: "var(--accent)", color: "var(--on-accent)", fontWeight: 600, border: "2px solid var(--symbol-b)" }
-      : { ...base, border: "2px solid var(--symbol-b)" };
-  } else if (entry.solved) {
-    style = { ...base, background: "var(--accent)", color: "var(--on-accent)", fontWeight: 600 };
-  } else {
-    style = { ...base, border: "1.5px solid var(--hairline)" };
-  }
-
+function DayLink({ entry }: { entry: ArchiveDayEntry }) {
+  const dateText = formatDateLabel(entry.date);
+  const classes = ["cal-day", entry.solved ? "solved" : "", entry.isToday ? "today" : ""]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <button
-      onClick={onPlay}
-      aria-label={`Play ${entry.isToday ? "today" : formatDateLabel(entry.date)}, ${entry.difficulty}${entry.solved ? ", solved" : ""}`}
-      style={style}
-      onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.08)")}
-      onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+    <Link
+      href={`/play/${entry.date}`}
+      className={classes}
+      aria-label={`Play ${entry.isToday ? "today" : dateText}, ${entry.difficulty}${entry.solved ? ", solved" : ""}`}
     >
       {entry.day}
-    </button>
+    </Link>
   );
 }
-
-// ─── Empty state ──────────────────────────────────────────────────────────────
 
 function EmptyArchive({
   isAuthenticated,
@@ -143,33 +90,36 @@ function EmptyArchive({
   displayName?: string | undefined;
 }) {
   return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "var(--bg)" }}>
+    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "var(--paper)" }}>
       <SiteHeader active="archive" isAuthenticated={isAuthenticated} displayName={displayName} />
-      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 24px 64px" }}>
-        <div style={{ textAlign: "center", maxWidth: 340 }}>
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 20, opacity: 0.6 }}>
-            <Mark size={36} />
-          </div>
-          <h1 style={{ fontFamily: "var(--font-serif)", fontStyle: "italic", fontWeight: 500, fontSize: 34, margin: 0 }}>
-            Puzzle archive.
-          </h1>
-          <p style={{ fontSize: 16, lineHeight: 1.55, color: "var(--fg-3)", margin: "12px 0 0 0" }}>
+      <div className="stage wide">
+        <div className="msg">
+          <Mark size={72} decorative style={{ filter: "drop-shadow(0 3px 4px rgba(59,50,44,.25))" }} />
+          <p className="kicker">Archive</p>
+          <h1 className="msg-title">Puzzle archive.</h1>
+          <p className="msg-body">
             Today&rsquo;s puzzle will be the first one here. Solve it to start your archive.
           </p>
-          <div style={{ marginTop: 22 }}>
-            <Button href="/play">Play today</Button>
+          <div className="msg-actions">
+            <Button variant="butter" href="/play">
+              Play today
+            </Button>
           </div>
         </div>
+        <Colophon />
       </div>
     </div>
   );
 }
 
-// ─── Main ─────────────────────────────────────────────────────────────────────
-
-export function ArchiveScreen({ months, initialId, isAuthenticated, displayName }: ArchiveScreenProps) {
-  const router = useRouter();
-
+export function ArchiveScreen({
+  months,
+  initialId,
+  today,
+  streak = 0,
+  isAuthenticated,
+  displayName,
+}: ArchiveScreenProps) {
   const initMonthIdx = (() => {
     if (!initialId) return 0;
     const idx = months.findIndex((m) => m.days.some((d) => d.id === initialId));
@@ -185,153 +135,133 @@ export function ArchiveScreen({ months, initialId, isAuthenticated, displayName 
   const month = months[monthIdx]!;
   const atNewest = monthIdx === 0;
   const atOldest = monthIdx === months.length - 1;
-  const sinceLabel = months[months.length - 1]!.label.toUpperCase();
-  const firstNo = month.days[0]?.dayNo;
-  const lastNo = month.days[month.days.length - 1]?.dayNo;
 
-  // Monday-first offset for the leading blank cells.
+  const allDays = months.flatMap((m) => m.days);
+  const firstNo = allDays.reduce((min, d) => Math.min(min, d.dayNo), allDays[0]?.dayNo ?? 1);
+  const lastNo = allDays.reduce((max, d) => Math.max(max, d.dayNo), allDays[0]?.dayNo ?? 1);
+
+  const solvedThisMonth = month.days.filter((d) => d.solved).length;
+  const openDays = month.days.filter((d) => !d.solved && !d.isToday);
+  const openCount = openDays.length;
+  const openWord = NUMBER_WORDS[openCount] ?? String(openCount);
+  const openNote =
+    openCount === 0
+      ? null
+      : openCount === 1
+        ? `One day still waiting: the ${ordinal(openDays[0]!.day)}.`
+        : `${openWord} days still waiting: the ${openDays
+            .map((d) => ordinal(d.day))
+            .join(", ")
+            .replace(/, ([^,]*)$/, " and $1")}.`;
+
+  // Build the full calendar grid for the visible month, Monday-first.
   const offset = (new Date(month.year, month.monthIdx, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(month.year, month.monthIdx + 1, 0).getDate();
+  const entryByDay = new Map(month.days.map((d) => [d.day, d]));
+  const todayDate = today ? new Date(`${today}T00:00:00Z`) : null;
+  const isCurrentMonth =
+    todayDate !== null &&
+    todayDate.getUTCFullYear() === month.year &&
+    todayDate.getUTCMonth() === month.monthIdx;
+  const todayDay = todayDate?.getUTCDate();
+
+  const cells: React.ReactNode[] = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    const entry = entryByDay.get(d);
+    if (entry) {
+      cells.push(<DayLink key={entry.id} entry={entry} />);
+    } else if (isCurrentMonth && todayDay !== undefined && d > todayDay) {
+      cells.push(
+        <span key={`future-${d}`} className="cal-day future" aria-hidden="true">
+          {d}
+        </span>
+      );
+    } else {
+      cells.push(<span key={`blank-${d}`} className="cal-day blank" aria-hidden="true" />);
+    }
+  }
 
   return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "var(--bg)" }}>
+    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "var(--paper)" }}>
       <SiteHeader active="archive" isAuthenticated={isAuthenticated} displayName={displayName} />
       <h1 className="sr-only">Archive</h1>
 
-      <section
-        style={{
-          flex: 1,
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "clamp(36px, 6vw, 88px)",
-          maxWidth: 1140,
-          width: "100%",
-          margin: "0 auto",
-          padding: "8px clamp(20px, 4vw, 40px) 64px",
-          animation: "fadeup 0.45s var(--ease-editorial) both",
-        }}
-      >
-        {/* Left — intro + legend */}
-        <div style={{ flex: "1 1 360px", display: "flex", flexDirection: "column", gap: 24, minWidth: 0 }}>
-          <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, letterSpacing: "0.22em", color: "var(--fg-3)" }}>
-            ARCHIVE · SINCE {sinceLabel}
-          </div>
-          <div
-            style={{
-              fontFamily: "var(--font-serif)",
-              fontStyle: "italic",
-              fontWeight: 500,
-              fontSize: "clamp(48px, 7vw, 88px)",
-              lineHeight: 0.95,
-              letterSpacing: "-0.02em",
-              textWrap: "balance",
-            }}
-          >
-            The back
-            <br />
-            catalogue.
-          </div>
-          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.55, color: "var(--fg-3)", maxWidth: "38ch" }}>
+      <div className="stage wide">
+        <div className="archive-head">
+          <p className="kicker">
+            Daily puzzles · No.&nbsp;{firstNo}–{lastNo}
+          </p>
+          <h2 className="archive-title">Puzzle archive.</h2>
+          <p className="archive-intro">
             Play a puzzle from any day. Revisit one you solved or try one you missed.
           </p>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 14,
-              borderTop: "1px solid var(--hairline)",
-              paddingTop: 20,
-              width: "fit-content",
-            }}
-          >
-            <LegendRow
-              swatch={
-                <svg viewBox="0 0 20 20" style={{ width: 12, height: 12, flex: "none" }}>
-                  <circle cx="10" cy="10" r="7.5" fill="var(--accent)" />
-                </svg>
-              }
-              label="SOLVED"
-            />
-            <LegendRow
-              swatch={
-                <svg viewBox="0 0 20 20" style={{ width: 12, height: 12, flex: "none" }}>
-                  <circle cx="10" cy="10" r="6.5" fill="none" stroke="var(--hairline-2)" strokeWidth="2" />
-                </svg>
-              }
-              label="UNSOLVED · READY TO PLAY"
-            />
-            <LegendRow
-              swatch={
-                <svg viewBox="0 0 20 20" style={{ width: 12, height: 12, flex: "none" }}>
-                  <circle cx="10" cy="10" r="6.5" fill="none" stroke="var(--symbol-b)" strokeWidth="2.5" />
-                </svg>
-              }
-              label="TODAY'S PUZZLE"
-            />
+          <div className="legend">
+            <span className="legend-item">
+              <span className="legend-dot solved" />
+              <span>Solved</span>
+            </span>
+            <span className="legend-item">
+              <span className="legend-dot open" />
+              <span>Unsolved · ready to play</span>
+            </span>
+            <span className="legend-item">
+              <span className="legend-dot today" />
+              <span>Today&rsquo;s puzzle</span>
+            </span>
           </div>
         </div>
 
-        {/* Right — calendar */}
-        <div
-          style={{
-            flex: "1 1 400px",
-            maxWidth: 560,
-            width: "100%",
-            minWidth: "min(100%, 320px)",
-            display: "flex",
-            flexDirection: "column",
-            gap: 22,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-            <NavArrow dir="prev" disabled={atOldest} onClick={() => setMonthIdx((i) => i + 1)} />
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 5, minWidth: 0 }}>
-              <span
-                style={{
-                  fontFamily: "var(--font-serif)",
-                  fontStyle: "italic",
-                  fontWeight: 500,
-                  fontSize: "clamp(26px, 4vw, 34px)",
-                  lineHeight: 1,
-                }}
-              >
-                {month.label}
-              </span>
-              {firstNo !== undefined && lastNo !== undefined && (
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: "0.16em", color: "var(--fg-3)" }}>
-                  NO. {firstNo} – {lastNo}
-                </span>
-              )}
-            </div>
-            <NavArrow dir="next" disabled={atNewest} onClick={() => setMonthIdx((i) => i - 1)} />
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: "clamp(4px, 1.2vw, 10px)" }}>
-            {WEEKDAYS.map((w, i) => (
-              <div
-                key={i}
-                style={{
-                  textAlign: "center",
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 10,
-                  letterSpacing: "0.1em",
-                  color: "var(--fg-3)",
-                  paddingBottom: 4,
-                }}
-              >
-                {w}
+        <div className="archive-cols">
+          <div className="card archive-cal">
+            <div className="cal-head">
+              <h3 className="cal-title">{month.label}</h3>
+              <div className="cal-nav">
+                <NavArrow dir="prev" disabled={atOldest} onClick={() => setMonthIdx((i) => i + 1)} />
+                <NavArrow dir="next" disabled={atNewest} onClick={() => setMonthIdx((i) => i - 1)} />
               </div>
-            ))}
-            {Array.from({ length: offset }, (_, i) => (
-              <div key={`blank-${i}`} />
-            ))}
-            {month.days.map((entry) => (
-              <DayCell key={entry.id} entry={entry} onPlay={() => router.push(`/play/${entry.date}`)} />
-            ))}
+            </div>
+            <div className="cal-weekdays" aria-hidden="true">
+              {WEEKDAYS.map((w, i) => (
+                <span key={i}>{w}</span>
+              ))}
+            </div>
+            <div className="cal-grid">
+              {Array.from({ length: offset }, (_, i) => (
+                <span key={`lead-${i}`} className="cal-day blank" aria-hidden="true" />
+              ))}
+              {cells}
+            </div>
           </div>
+
+          <aside className="archive-side">
+            <div className="card">
+              <p className="kicker">{month.label.split(" ")[0]} at a glance</p>
+              <div className="glance-rows">
+                <div className="glance-row">
+                  <span className="stat-value tnum">{solvedThisMonth}</span>
+                  <span className="stat-label">Solved this month</span>
+                </div>
+                <div className="glance-row">
+                  <span className="stat-value tnum">{streak}</span>
+                  <span className="stat-label">Day streak</span>
+                </div>
+                <div className="glance-row">
+                  <span className="stat-value tnum">{openCount}</span>
+                  <span className="stat-label">Still open</span>
+                </div>
+              </div>
+              <Button variant="butter" href="/play">
+                Jump to today
+              </Button>
+            </div>
+            {openNote && (
+              <p style={{ margin: 0, fontSize: 13, color: "var(--ink-3)" }}>{openNote}</p>
+            )}
+          </aside>
         </div>
-      </section>
+
+        <Colophon />
+      </div>
     </div>
   );
 }

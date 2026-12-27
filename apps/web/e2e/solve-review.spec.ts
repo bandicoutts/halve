@@ -26,15 +26,13 @@ test.describe("solve review mode", () => {
     await solveIfNeeded(page);
 
     await page.goto("/archive");
-    // DayCell's aria-label is "Play today, {difficulty}, solved" for the
+    // DayLink's aria-label is "Play today, {difficulty}, solved" for the
     // current day once it's solved — no href/date to read, it's a button.
-    await page.getByRole("button", { name: /^Play today,.*solved$/ }).click();
+    await page.getByRole("link", { name: /^Play today,.*solved$/ }).click();
 
     await expect(page).toHaveURL(/\/play\/\d{4}-\d{2}-\d{2}$/);
     const winDialog = page.getByRole("dialog", { name: "Puzzle complete" });
     await expect(winDialog).toBeVisible();
-    // Case-sensitive: distinguishes the ALL-CAPS kicker ("SOLVED · NO. 201 · ARCHIVE")
-    // from the dialog's own lowercase "Back to archive" / "From the archive" text.
-    await expect(winDialog.getByText(/ARCHIVE$/)).toBeVisible();
+    await expect(winDialog.getByText(/^Solved.*Archive$/)).toBeVisible();
   });
 });

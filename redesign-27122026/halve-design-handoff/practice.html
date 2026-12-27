@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halve — Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Karla:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Page-specific: practice header + two-column layout. Components come from tokens.css. */
+.practice-head{ display:flex; flex-direction:column; gap:12px; margin-bottom:32px; }
+.practice-title{
+  font-family:var(--font-display); font-weight:600;
+  font-size:var(--text-3xl); line-height:1.05; margin:0;
+  color:var(--ink-soft); font-variation-settings:'SOFT' 100, 'WONK' 1;
+}
+.practice-intro{ margin:0; font-size:16px; line-height:1.55; color:var(--ink-2); max-width:52ch; }
+.practice-cols{
+  display:flex; gap:clamp(24px, 4vw, 48px);
+  flex-wrap:wrap;
+}
+.practice-list{ flex:1 1 480px; min-width:0; }
+.practice-side{ flex:1 1 280px; min-width:0; display:flex; flex-direction:column; }
+/* Side panel fills its row: the card stretches to the choice list's
+   height and its content centers — no dead space below the panel. */
+.practice-side .card{ flex:1; display:flex; flex-direction:column; gap:12px; justify-content:center; }
+/* Breakpoint system: side by side on desktop (≥861px), stacked
+   below — deliberate, not an incidental wrap point. */
+@media (min-width:861px){
+  .practice-cols{ flex-wrap:nowrap; }
+  .practice-side{ flex:0 1 340px; }
+}
+@media (max-width:860px){
+  .practice-cols{ flex-direction:column; }
+  .practice-list, .practice-side{ flex:1 1 auto; }
+}
+.practice-side p{ margin:0; font-size:14.5px; line-height:1.65; color:var(--ink-2); }
+.colophon a{ color:inherit; }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner wide">
+    <div class="masthead-row">
+      <a class="brand" href="home.html">
+        <svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" focusable="false"><path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/><g stroke="#FAF8F1" stroke-width="9" stroke-linecap="round"><path d="M18 41 L36 59"/><path d="M36 41 L18 59"/></g><path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/><circle cx="73" cy="50" r="12" fill="none" stroke="#FAF8F1" stroke-width="9"/></svg>
+        <h1 class="wordmark">halve</h1>
+      </a>
+      <nav class="sitenav" aria-label="Site">
+        <a href="practice.html" aria-current="page">Practice</a>
+        <a href="archive.html">Archive</a>
+        <details class="account">
+          <summary class="avatar" aria-label="Account menu for David">D</summary>
+          <div class="account-menu">
+            <a href="stats.html">Stats</a>
+            <div class="am-sep"></div>
+            <a href="auth.html">Sign out</a>
+          </div>
+        </details>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="stage wide">
+  <div class="practice-head">
+    <p class="kicker">Practice &middot; Unlimited</p>
+    <h2 class="practice-title">Choose a difficulty.</h2>
+    <p class="practice-intro">Play as many as you like. Your streak can have the day off.</p>
+  </div>
+
+  <div class="practice-cols">
+    <div class="choice-list practice-list">
+      <a class="choice" href="practice-play.html">
+        <span class="choice-name">Easy</span>
+        <span class="choice-desc">More clues to get you started.</span>
+        <span class="choice-action">Play &rarr;</span>
+      </a>
+      <a class="choice" href="practice-play.html">
+        <span class="choice-name">Medium</span>
+        <span class="choice-desc">Fewer clues. A little more to work out.</span>
+        <span class="choice-action">Play &rarr;</span>
+      </a>
+      <a class="choice" href="practice-play.html">
+        <span class="choice-name">Hard</span>
+        <span class="choice-desc">Fewer clues and trickier deductions.</span>
+        <span class="choice-action">Play &rarr;</span>
+      </a>
+    </div>
+
+    <aside class="practice-side">
+      <div class="card">
+        <p class="kicker">Good to know</p>
+        <p>Every practice puzzle is freshly generated &mdash; a different one each time.</p>
+        <p>Practice solves never touch your streak or stats. Your streak can have the day off.</p>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="colophon">Halve &mdash; a daily logic puzzle &middot; <a href="index.html">All screens</a></footer>
+</main>
+
+<script>
+(function(){
+  /* Account menu: close on outside click or Escape */
+  document.addEventListener('click', function(e){
+    var a = document.querySelector('.account');
+    if (a && a.open && !a.contains(e.target)) a.removeAttribute('open');
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){ var a = document.querySelector('.account'); if (a) a.removeAttribute('open'); }
+  });
+})();
+</script>
+</body>
+</html>

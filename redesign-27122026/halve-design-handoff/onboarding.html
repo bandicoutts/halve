@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halve — Welcome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Karla:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Page-specific: onboarding center layout. Components come from tokens.css. */
+.ob-wrap{
+  min-height:72dvh; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:20px;
+  text-align:center; padding:40px 24px 64px;
+}
+.ob-title{
+  font-family:var(--font-display); font-weight:600;
+  font-size:clamp(38px, 6vw, 56px); line-height:1.05; margin:0;
+  color:var(--ink-soft); font-variation-settings:'SOFT' 100, 'WONK' 1;
+}
+.ob-body{ margin:0; font-size:16px; line-height:1.6; color:var(--ink-2); max-width:44ch; }
+.ob-form{ width:100%; max-width:440px; display:flex; flex-direction:column; gap:16px; margin-top:8px; text-align:left; }
+.ob-actions{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.colophon a{ color:inherit; }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner wide">
+    <div class="masthead-row">
+      <a class="brand" href="home.html">
+        <svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" focusable="false"><path d="M20 8 H46 V92 H20 Q8 92 8 80 V20 Q8 8 20 8 Z" fill="#C96F4A"/><g stroke="#FAF8F1" stroke-width="9" stroke-linecap="round"><path d="M18 41 L36 59"/><path d="M36 41 L18 59"/></g><path d="M54 8 H80 Q92 8 92 20 V80 Q92 92 80 92 H54 Z" fill="#7D9B76"/><circle cx="73" cy="50" r="12" fill="none" stroke="#FAF8F1" stroke-width="9"/></svg>
+        <span class="wordmark sm">halve</span>
+      </a>
+      <nav class="sitenav" aria-label="Site">
+        <a href="practice.html">Practice</a>
+        <a href="archive.html">Archive</a>
+        <details class="account">
+          <summary class="avatar" aria-label="Account menu">D</summary>
+          <div class="account-menu">
+            <a href="stats.html">Stats</a>
+            <div class="am-sep"></div>
+            <a href="auth.html">Sign out</a>
+          </div>
+        </details>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="ob-wrap">
+  <p class="kicker">Your profile</p>
+  <h2 class="ob-title">What should we call you?</h2>
+  <p class="ob-body">This appears on your stats page. You can skip this for now.</p>
+
+  <form class="ob-form" id="ob-form" novalidate>
+    <div class="field">
+      <label for="ob-name">Display name</label>
+      <input class="input" id="ob-name" type="text" placeholder="Your name" autocomplete="name" maxlength="40" aria-describedby="ob-error ob-count">
+      <span class="field-hint" id="ob-count">0 / 40</span>
+      <span class="field-error" id="ob-error" role="alert" hidden></span>
+    </div>
+    <div class="ob-actions">
+      <button type="submit" class="btn btn-butter">Save name</button>
+      <a class="ghostlink" href="home.html">Skip for now</a>
+    </div>
+  </form>
+
+  <div id="ob-done" hidden style="display:flex; flex-direction:column; align-items:center; gap:18px;">
+    <p class="ob-body" id="ob-done-msg"></p>
+    <a class="btn btn-sage" href="home.html">Start playing</a>
+  </div>
+
+  <footer class="colophon">Halve &mdash; a daily logic puzzle &middot; <a href="index.html">All screens</a></footer>
+</main>
+
+<script>
+(function(){
+  var input = document.getElementById('ob-name');
+  var count = document.getElementById('ob-count');
+  var error = document.getElementById('ob-error');
+  var form = document.getElementById('ob-form');
+  var done = document.getElementById('ob-done');
+  var doneMsg = document.getElementById('ob-done-msg');
+
+  input.addEventListener('input', function(){
+    count.textContent = input.value.length + ' / 40';
+    error.hidden = true;
+    input.removeAttribute('aria-invalid');
+  });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = input.value.trim();
+    if (!name){
+      error.textContent = 'Enter a name, or skip for now.';
+      error.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      return;
+    }
+    if (name.length > 40){
+      error.textContent = 'Keep it to 40 characters or fewer.';
+      error.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      return;
+    }
+    form.hidden = true;
+    done.hidden = false;
+    doneMsg.innerHTML = 'Thanks, <strong>' + name.replace(/[<>&]/g, '') + '</strong> \u2014 your name will appear on your stats page.';
+  });
+
+  /* Account menu: close on outside click or Escape */
+  document.addEventListener('click', function(e){
+    var a = document.querySelector('.account');
+    if (a && a.open && !a.contains(e.target)) a.removeAttribute('open');
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){ var a = document.querySelector('.account'); if (a) a.removeAttribute('open'); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("tutorial", () => {
-  test("walking all four beats reaches the live board and Finish returns to Play", async ({ page }) => {
+  test("walking all four beats reaches the interactive row and Play today's puzzle", async ({ page }) => {
     await page.goto("/tutorial");
     await expect(page.getByRole("heading", { name: "Two symbols." })).toBeVisible();
 
@@ -9,26 +9,28 @@ test.describe("tutorial", () => {
     await expect(page.getByRole("heading", { name: "Read the signs." })).toBeVisible();
 
     await page.getByRole("button", { name: "Next", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "The line law." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Balance each line." })).toBeVisible();
 
     await page.getByRole("button", { name: "Next", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Try one yourself." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your turn." })).toBeVisible();
 
-    // Solve the live 4x4 board via HINT until Finish appears.
-    const hint = page.getByRole("button", { name: "HINT" });
-    const finish = page.getByRole("button", { name: "Finish" });
-    for (let i = 0; i < 20 && !(await finish.isVisible().catch(() => false)); i++) {
-      await hint.click();
-      await page.waitForTimeout(50);
+    // Fill a valid row: X O X O X O (three crosses, three rings, no three alike).
+    const row = page.getByRole("group", { name: "Practice row, six cells" });
+    for (const [i, clicks] of [[0, 1], [1, 2], [2, 1], [3, 2], [4, 1], [5, 2]] as const) {
+      for (let n = 0; n < clicks; n++) {
+        await row.getByRole("button", { name: new RegExp(`^Cell ${i + 1}:`) }).click();
+      }
     }
-    await expect(finish).toBeVisible();
-    await finish.click();
+    await page.getByRole("button", { name: "Check my line" }).click();
+    await expect(page.getByText(/valid line/)).toBeVisible();
+
+    await page.getByRole("link", { name: /Play today/ }).click();
     await expect(page).toHaveURL(/\/play$/);
   });
 
-  test("SKIP TUTORIAL returns home immediately", async ({ page }) => {
+  test("Skip tutorial returns home immediately", async ({ page }) => {
     await page.goto("/tutorial");
-    await page.getByRole("button", { name: "SKIP TUTORIAL" }).click();
+    await page.getByRole("link", { name: "Skip tutorial" }).click();
     await expect(page).toHaveURL("/");
   });
 });

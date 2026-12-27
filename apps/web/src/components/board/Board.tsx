@@ -10,16 +10,16 @@ interface BoardProps {
   errors: Set<string>;
   onCellTap?: (r: number, c: number) => void;
   readOnly?: boolean;
-  /** When true, cells play a one-shot diagonal settle wave on completion. */
+  /** When true, pieces press into their wells with a staggered diagonal cascade. */
   solved?: boolean;
 }
 
 const ARROW_DELTA: Record<string, [number, number]> = {
-  ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0],
+  ArrowRight: [0, 1],
+  ArrowLeft: [0, -1],
+  ArrowDown: [1, 0],
+  ArrowUp: [-1, 0],
 };
-
-// ms between successive diagonals of the solve wave
-const SETTLE_STEP = 55;
 
 export function Board({
   cells,
@@ -31,20 +31,9 @@ export function Board({
   solved = false,
 }: BoardProps) {
   const N = cells.length;
-
-  // Roving tabindex: only the active cell is in the tab order (one stop into
-  // the grid). Arrow keys move focus; the focused cell becomes active so Tab
-  // re-enters where you left off. Tracked via onFocus so clicks keep it in sync.
   const [active, setActive] = useState<[number, number]>([0, 0]);
   const onCellFocus = useCallback((r: number, c: number) => setActive([r, c]), []);
 
-  // Per-cell edge data. The visual cap is owned by the edge's top-left cell
-  // ('h' links to the right, 'v' to the cell below). The same ownership feeds
-  // the screen-reader phrase so a non-sighted solver hears every constraint.
-  // Memoized on `edges` (stable for the component's lifetime — a puzzle's
-  // edges never change) so each cell's `edge` prop keeps a stable identity
-  // across re-renders, letting Cell's React.memo actually skip untouched
-  // edge-owning cells instead of re-rendering them on every tap.
   const { edgeCapByCell, edgeHintByCell } = useMemo(() => {
     const caps = new Map<string, { kind: EdgeKind; orientation: EdgeOrientation }>();
     const hints = new Map<string, string>();
@@ -69,7 +58,7 @@ export function Board({
     const nc = Math.min(N - 1, Math.max(0, c + delta[1]));
     if (nr === r && nc === c) return;
     e.preventDefault();
-    setActive([nr, nc]); // move the roving tab stop with the arrow keys
+    setActive([nr, nc]);
     const target = e.currentTarget.querySelector(
       `[data-row="${nr}"][data-col="${nc}"] button`
     ) as HTMLElement | null;
@@ -81,15 +70,8 @@ export function Board({
       role="grid"
       aria-label={`Puzzle grid, ${N} by ${N}`}
       aria-readonly={readOnly || undefined}
+      className={`board${solved ? " solved" : ""}`}
       onKeyDown={handleKeyDown}
-      style={{
-        width: "100%",
-        aspectRatio: "1",
-        border: "1px solid var(--hairline)",
-        display: "grid",
-        gridTemplateColumns: `repeat(${N}, 1fr)`,
-        gridTemplateRows: `repeat(${N}, 1fr)`,
-      }}
     >
       {cells.map((row, r) => (
         <div key={r} role="row" style={{ display: "contents" }}>
@@ -110,7 +92,6 @@ export function Board({
                 n={N}
                 onCellTap={onCellTap}
                 readOnly={readOnly}
-                settleDelay={solved ? (r + c) * SETTLE_STEP : undefined}
                 tabIndex={r === active[0] && c === active[1] ? 0 : -1}
                 onFocus={onCellFocus}
                 edgeHint={edgeHintByCell.get(`${r}-${c}`)}

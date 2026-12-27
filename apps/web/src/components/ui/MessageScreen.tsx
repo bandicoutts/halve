@@ -1,7 +1,8 @@
 "use client";
-import { HEADER_BAR, Wordmark } from "@/components/ui/Wordmark";
+import { SiteHeader } from "@/components/ui/SiteHeader";
 import { GhostLink } from "@/components/ui/GhostLink";
 import { Button } from "@/components/ui/Button";
+import { Colophon } from "@/components/ui/Colophon";
 import { Mark } from "@/components/symbols/Mark";
 
 type MarkTone = "standard" | "soft" | "faint" | "quiet";
@@ -19,51 +20,37 @@ interface MessageScreenProps {
   headline: string;
   body: React.ReactNode;
   primary: Action;
-  /** Optional mono ghost action (e.g. HOME). */
   secondary?: Action | undefined;
 }
 
-function MarkGlyph({ tone }: { tone: MarkTone }) {
-  const opacity = tone === "faint" ? 0.35 : tone === "quiet" ? 0.65 : tone === "soft" ? 0.9 : 1;
-  return <Mark size={104} decorative style={{ marginBottom: 6, opacity }} />;
-}
-
-/** Centered, editorial message screen for error / 404 / unavailable states. */
+/** Centered message screen for 404 / error / unavailable states. */
 export function MessageScreen({ mark, kicker, headline, body, primary, secondary }: MessageScreenProps) {
+  const opacity = mark === "faint" ? 0.45 : mark === "quiet" ? 0.75 : 1;
   return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "var(--bg)" }}>
-      <header style={HEADER_BAR}>
-        <Wordmark />
-      </header>
-      <div
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 18,
-          padding: "16px 44px 52px",
-          textAlign: "center",
-          animation: "fadeup 0.5s var(--ease-editorial) both",
-        }}
-      >
-        <MarkGlyph tone={mark} />
-        <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, letterSpacing: "0.22em", color: "var(--fg-3)" }}>{kicker}</div>
-        <h1 style={{ fontFamily: "var(--font-serif)", fontStyle: "italic", fontWeight: 500, fontSize: "clamp(36px, 5vw, 46px)", lineHeight: 1, margin: 0, letterSpacing: "-0.02em" }}>
-          {headline}
-        </h1>
-        <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.6, color: "var(--fg-3)", maxWidth: "36ch" }}>{body}</p>
-        <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 8, flexWrap: "wrap", justifyContent: "center" }}>
-          <Button href={primary.href} onClick={primary.onClick}>
-            {primary.label}
-          </Button>
-          {secondary && (
-            <GhostLink href={secondary.href} onClick={secondary.onClick}>
-              {secondary.label}
-            </GhostLink>
-          )}
+    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "var(--paper)" }}>
+      <SiteHeader />
+      <div className="stage wide" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+        <div className="msg" style={{ flex: 1, minHeight: 0 }}>
+          <Mark
+            size={72}
+            decorative
+            style={{ filter: "drop-shadow(0 3px 4px rgba(59,50,44,.25))", opacity }}
+          />
+          <p className="kicker">{kicker}</p>
+          <h1 className="msg-title">{headline}</h1>
+          <p className="msg-body">{body}</p>
+          <div className="msg-actions">
+            <Button variant="butter" href={primary.href} onClick={primary.onClick}>
+              {primary.label}
+            </Button>
+            {secondary && (
+              <GhostLink href={secondary.href} onClick={secondary.onClick}>
+                {secondary.label}
+              </GhostLink>
+            )}
+          </div>
         </div>
+        <Colophon />
       </div>
     </div>
   );
