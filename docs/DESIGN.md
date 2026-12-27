@@ -17,6 +17,7 @@ colors:
   sage-light: "#A3BC9A"
   butter: "#F0D48A"
   butter-dark: "#D9B96A"
+  butter-given: "#F4E6BC"
   error: "#B3402E"
   focus: "#1B1A17"
   on-clay: "#FFF6EC"
@@ -106,7 +107,7 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Halve
-Colors: paper #ECEDE6, card #F7F6EF, surface #FAF8F1, ink #1B1A17, ink-soft #3B322C, ink-2 #5B584E, ink-3 #8A8578, clay #C96F4A, clay-dark #A85A38, clay-light #E49B77, sage #7D9B76, sage-dark #5F7D59, sage-light #A3BC9A, butter #F0D48A (+8 more in the frontmatter)
+Colors: paper #ECEDE6, card #F7F6EF, surface #FAF8F1, ink #1B1A17, ink-soft #3B322C, ink-2 #5B584E, ink-3 #8A8578, clay #C96F4A, clay-dark #A85A38, clay-light #E49B77, sage #7D9B76, sage-dark #5F7D59, sage-light #A3BC9A, butter #F0D48A (+9 more in the frontmatter)
 Fonts: Fraunces (display, title); Karla (body, button); Space Mono (label)
 Type sizes: display clamp(38px, 6vw, 56px), title 32px, body 16px, button 15px, label 11px
 Spacing: 1 4px, 2 8px, 3 12px, 4 16px, 5 20px, 6 24px, 8 32px, 10 40px, 12 48px, 16 64px

@@ -20,6 +20,7 @@ export const color = {
   sageLight: '#A3BC9A',
   butter: '#F0D48A',
   butterDark: '#D9B96A',
+  butterGiven: '#F4E6BC',
   error: '#B3402E',
   focus: '#1B1A17',
   onClay: '#FFF6EC',
@@ -77,7 +78,7 @@ export const shadow = {
   btnHover: '0 5px 0 #DCD5C6, 0 9px 18px rgba(59,50,44,.14)',
   btnPress: '0 1px 0 #DCD5C6, 0 3px 7px rgba(59,50,44,.10)',
   well: 'inset 2px 3px 7px rgba(59,50,44,.12), inset -2px -2px 5px rgba(255,255,255,.85)',
-  wellGiven: 'inset 2px 3px 7px rgba(59,50,44,.18), inset -1px -1px 4px rgba(255,255,255,.45)',
+  wellGiven: 'inset 2px 3px 7px rgba(59,50,44,.12), inset -1px -1px 4px rgba(255,255,255,.55)',
   /** LOCKED: tight contact shadow — pieces rest IN their wells, not floating. */
   token: 'drop-shadow(0 2px 1px rgba(59,50,44,.30))',
 } as const;

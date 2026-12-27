@@ -24,6 +24,7 @@
   --clay:#C96F4A;   --clay-dark:#A85A38;   --clay-light:#E49B77;
   --sage:#7D9B76;   --sage-dark:#5F7D59;   --sage-light:#A3BC9A;
   --butter:#F0D48A; --butter-dark:#D9B96A;
+  --butter-given:#F4E6BC;   /* paper-mixed butter for board given wells */
   --error:#B3402E;
   /* Focus ring: warm ink, not a cold blue — the only neutral dark that
      keeps >=3:1 contrast on every ground (paper, card, butter, and the
@@ -58,7 +59,7 @@
   --shadow-btn-hover:0 5px 0 #DCD5C6, 0 9px 18px rgba(59,50,44,.14);
   --shadow-btn-press:0 1px 0 #DCD5C6, 0 3px 7px rgba(59,50,44,.10);
   --shadow-well:inset 2px 3px 7px rgba(59,50,44,.12), inset -2px -2px 5px rgba(255,255,255,.85);
-  --shadow-well-given:inset 2px 3px 7px rgba(59,50,44,.18), inset -1px -1px 4px rgba(255,255,255,.45);
+  --shadow-well-given:inset 2px 3px 7px rgba(59,50,44,.12), inset -1px -1px 4px rgba(255,255,255,.55);
   /* LOCKED (user decision): tight contact shadow — pieces rest IN their wells,
      not floating above them. Depth lives in the tray/wells/buttons, not under
      36 individual pieces. */
@@ -308,7 +309,7 @@ body{
   box-shadow:var(--shadow-well);
 }
 .cellwrap.given{
-  background:var(--butter);
+  background:var(--butter-given);
   box-shadow:var(--shadow-well-given);
 }
 .cell{

@@ -17,6 +17,7 @@ colors:
   sage-light: "#A3BC9A"
   butter: "#F0D48A"
   butter-dark: "#D9B96A"
+  butter-given: "#F4E6BC"
   error: "#B3402E"
   focus: "#1B1A17"
   on-clay: "#FFF6EC"
@@ -147,7 +148,8 @@ A warm, light-only paper palette: matte clay and sage carry the two symbols on a
 
 ### Secondary
 - **Sage** (`#7D9B76`, dark `#5F7D59`, light `#A3BC9A`): symbol O (ring) mid-tone; sage-dark is the `≠` clue ink; sage-light is the symbol gradient top.
-- **Butter** (`#F0D48A`, dark `#D9B96A`): given wells, daily pill, hint button; butter-dark is the recessed base shadow.
+- **Butter** (`#F0D48A`, dark `#D9B96A`): daily pill, hint button, streak token; butter-dark is the recessed base shadow.
+- **Butter Given** (`#F4E6BC`): paper-mixed butter for board given wells only — quieter than full butter so a given-heavy board recedes behind the clay/sage pieces.
 
 ### Neutral
 - **Paper** (`#ECEDE6`): page ground.
@@ -189,7 +191,7 @@ A warm, light-only paper palette: matte clay and sage carry the two symbols on a
 - Radii: `12 / 16 / 22 / 28 / 999` (`sm / md / lg / xl / pill`).
 - Cards use `--shadow-card`; the molded object (board tray, record band, win
   panel, modal) uses `--shadow-raise`.
-- Wells are inset (`--shadow-well`), given wells are butter with
+- Wells are inset (`--shadow-well`), given wells are butter-given with
   `--shadow-well-given`; error wells get a 3px `--error` outline.
 - Buttons are physical: resting `--shadow-btn`, hover lifts 1px, active presses
   down 3px. Finishes: default surface, butter, sage, clay (destructive confirms).
