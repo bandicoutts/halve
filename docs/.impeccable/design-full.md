@@ -111,9 +111,9 @@ buttons. Depth lives in the tray, wells, and buttons — never under individual
 pieces (pieces rest *in* their wells with a tight 1–2px contact shadow).
 
 This direction replaced the earlier editorial "refined minimalism" world in the
-2026-12-27 redesign pass. The approved HTML mockups live at
-`redesign-27122026/halve-design-handoff/`; `tokens.css` + `tokens.json` are the
-single point of change and are ported to `packages/design`.
+2026-12-27 redesign pass. The approved handoff mockups were removed from the
+tree after the port (preserved in git history); `packages/design/styles/tokens.css`
++ `tokens.json` are the single point of change for tokens and shared components.
 
 ## Locked decisions
 
@@ -227,8 +227,35 @@ Small interactions 100–150ms; win press-in 300ms with a 30ms per-cell stagger
 their wells diagonally. All motion respects `prefers-reduced-motion`, which
 tokens.css handles by disabling the press/transition rules.
 
+## Interaction & accessibility invariants
+
+- Tapping a cell cycles **empty → X → O → empty**; givens are read-only.
+- Undo, Hint and Restart are available during play; Restart is a quiet
+  `.ghostlink`, never a loud button.
+- Rule violations are marked live on the offending wells (3px `--error` outline).
+- The timer is hidden during play and shown only in the win state.
+- The rules modal is reachable from all three play screens.
+- The account menu carries Stats and Sign out; Stats never sits in the top nav.
+- Warm-ink focus ring (`#1B1A17`, ≥3:1 on every ground), 44px minimum tap
+  targets, contrast-checked palette, no emoji as icons.
+
+## Rejected directions (do not revive without a new decision)
+
+- **Broadsheet, Instrument** — rejected as too close to the previous editorial
+  look.
+- **Nightfall** — dark-first direction; its moon mark was too close to
+  LinkedIn's "Tango".
+- **Playful** — bright colour-blocking; rejected as the generic first-draft
+  "fun" recipe.
+- **Riso** — round-two exploration; a Riso print layer was tried inside Soft toy
+  and deliberately removed (grain/overprint never touches the 3D surfaces).
+- **Highscore, Constructivist** — round-two explorations not selected; Soft toy
+  won.
+
 ## Reference
 
-- Approved mockups + component sheet: `redesign-27122026/halve-design-handoff/`.
+- The approved Soft toy handoff mockups and design-system sheet were removed
+  from the repo after the port (preserved in git history). The live
+  implementation in `apps/web` plus `packages/design` is now the source of truth.
 - Older vendored handoffs in `packages/design/handoff/` and
   `packages/design/prototype-v2/` are superseded reference only.

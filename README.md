@@ -156,7 +156,6 @@ Pushes to `main` deploy the web app automatically to Vercel at [halve.flynncoutt
 - [`docs/DESIGN.md`](docs/DESIGN.md): Soft toy design system (token map; full prose in [`docs/.impeccable/design-full.md`](docs/.impeccable/design-full.md))
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): architectural decision log
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): phases and milestone checklist
-- [`redesign-27122026/`](redesign-27122026/README.md): approved Soft toy design handoff and mockups
 
 ## License
 
