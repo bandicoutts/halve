@@ -6,7 +6,7 @@
 
 A premium daily 6×6 binary Latin-square puzzle. Two abstract symbols — **solid circle** and **ring** — fill a grid under three deduction-only rules: no three identical symbols in a row or column, each row and column is exactly balanced (half of each), and `=`/`≠` edge clues constrain adjacent pairs. Every puzzle has a unique solution reachable by logic alone, no guessing.
 
-**Play it at [parity-web-rpwn.vercel.app](https://parity-web-rpwn.vercel.app).**
+**Play it at [halve.flynncoutts.com](https://halve.flynncoutts.com).**
 
 ![Today's puzzle on the Halve home page](docs/images/halve-home.jpg)
 

@@ -123,7 +123,7 @@ export function WinScreen({
     const streakPart = kind !== "practice" && streak ? ` · streak ${streak}` : "";
     const idPart = kind !== "practice" && dayNo ? `No. ${dayNo} · ` : "";
     const hintPart = usedHint ? " · hints used" : "";
-    const text = `Halve ${idPart}${time} · ${cap(difficulty)}${streakPart}${hintPart}\nNo spoilers. Play at halve.today`;
+    const text = `Halve ${idPart}${time} · ${cap(difficulty)}${streakPart}${hintPart}\nNo spoilers. Play at halve.flynncoutts.com`;
     const outcome = await shareResult(text, {
       share: navigator.share?.bind(navigator),
       writeText: navigator.clipboard?.writeText.bind(navigator.clipboard),

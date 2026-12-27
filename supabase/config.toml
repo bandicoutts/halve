@@ -159,6 +159,7 @@ additional_redirect_urls = [
   "http://127.0.0.1:3000/auth/callback",
   "http://localhost:3000/auth/callback",
   "https://parity-web-rpwn.vercel.app/auth/callback",
+  "https://halve.flynncoutts.com/auth/callback",
   "https://halve.today/auth/callback",
   "https://www.halve.today/auth/callback",
   "halve://auth-callback",
