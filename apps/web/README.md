@@ -1,13 +1,13 @@
 # Halve — web
 
-Next.js 16 app (iOS + Android) for [Halve](https://halve.flynncoutts.com) — a premium daily 6×6 binary logic puzzle.
+Next.js 16 web app for [Halve](https://halve.flynncoutts.com) — a premium daily 6×6 binary logic puzzle.
 
 ## Running locally
 
 1. Copy the example env file and fill in your Supabase credentials:
    ```bash
    cp .env.local.example .env.local
-   # edit .env.local with your NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY
+   # edit .env.local with your NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
    ```
    Find both values in the [Supabase dashboard](https://supabase.com/dashboard) under your project → Settings → API.
 

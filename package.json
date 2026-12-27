@@ -2,7 +2,7 @@
   "name": "parity",
   "version": "0.0.0",
   "private": true,
-  "description": "Halve — premium daily 6×6 binary Latin-square puzzle (solid circle & ring).",
+  "description": "Halve — premium daily 6×6 binary Latin-square puzzle (clay cross & sage ring).",
   "packageManager": "pnpm@10.33.0",
   "engines": {
     "node": ">=20"

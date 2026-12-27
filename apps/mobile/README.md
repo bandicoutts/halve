@@ -1,6 +1,6 @@
 # Halve — mobile
 
-Flutter app (iOS + Android) for [Halve](https://halve.today) — a premium daily 6×6 binary logic puzzle.
+Flutter app (iOS + Android) for [Halve](https://halve.flynncoutts.com) — a premium daily 6×6 binary logic puzzle.
 
 ## Running locally
 
