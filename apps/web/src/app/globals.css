@@ -73,10 +73,6 @@ main#main-content:focus {
   cursor: default;
 }
 
-.colophon a {
-  color: inherit;
-}
-
 .visually-hidden-label {
   position: absolute;
   width: 1px;

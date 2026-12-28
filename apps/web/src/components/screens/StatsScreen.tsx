@@ -1,7 +1,6 @@
 "use client";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { Button } from "@/components/ui/Button";
-import { Colophon } from "@/components/ui/Colophon";
 import { formatDateLabel } from "@/lib/local-date";
 import type { UserStats } from "@/app/stats/page";
 
@@ -197,7 +196,6 @@ function StatsRecord({ stats }: { stats: UserStats }) {
           </div>
         </div>
 
-        <Colophon />
       </div>
     </div>
   );
@@ -223,7 +221,6 @@ function StatsGuest() {
             </Button>
           </div>
         </div>
-        <Colophon />
       </div>
     </div>
   );

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { Mark } from "@/components/symbols/Mark";
 import { Button } from "@/components/ui/Button";
-import { Colophon } from "@/components/ui/Colophon";
 import { formatDateLabel } from "@/lib/local-date";
 
 export interface ArchiveDayEntry {
@@ -106,7 +105,6 @@ function EmptyArchive({
             </Button>
           </div>
         </div>
-        <Colophon />
       </div>
     </div>
   );
@@ -260,7 +258,6 @@ export function ArchiveScreen({
           </aside>
         </div>
 
-        <Colophon />
       </div>
     </div>
   );

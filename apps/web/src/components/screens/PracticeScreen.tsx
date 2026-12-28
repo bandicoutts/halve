@@ -2,7 +2,6 @@
 import { useRouter } from "next/navigation";
 import type { Difficulty } from "@parity/engine";
 import { SiteHeader } from "@/components/ui/SiteHeader";
-import { Colophon } from "@/components/ui/Colophon";
 import { freshPracticeSlot } from "@/lib/practice-slot";
 
 interface Row {
@@ -81,7 +80,6 @@ export function PracticeScreen({ isAuthenticated, displayName }: PracticeScreenP
           </aside>
         </div>
 
-        <Colophon />
       </div>
     </div>
   );

@@ -10,7 +10,6 @@ import { Board } from "./Board";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { Button } from "@/components/ui/Button";
 import { GhostLink } from "@/components/ui/GhostLink";
-import { Colophon } from "@/components/ui/Colophon";
 import { WinScreen } from "@/components/screens/WinScreen";
 import { RulesModal } from "@/components/screens/RulesModal";
 import { freshPracticeSlot } from "@/lib/practice-slot";
@@ -291,7 +290,6 @@ export function BoardScreen({
           <GhostLink onClick={() => setShowRules(true)}>How to play</GhostLink>
         </p>
 
-        <Colophon />
       </div>
 
       {showAbandonConfirm && (

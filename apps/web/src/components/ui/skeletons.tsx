@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Mark } from "@/components/symbols/Mark";
-import { Colophon } from "@/components/ui/Colophon";
 import home from "@/components/screens/HomeScreen.module.css";
 
 /* Skeletons mirror each screen's real layout using the same shared classes
@@ -199,7 +198,6 @@ export function SkeletonHome() {
             </div>
           </div>
         </section>
-        <Colophon />
       </div>
     </div>
   );
@@ -231,7 +229,6 @@ export function SkeletonPlay() {
         >
           <Sk w={86} h={14} delay={0.32} />
         </div>
-        <Colophon />
       </div>
     </Frame>
   );
@@ -310,7 +307,6 @@ export function SkeletonArchive() {
             </div>
           </aside>
         </div>
-        <Colophon />
       </div>
     </Frame>
   );
@@ -428,7 +424,6 @@ export function SkeletonStats() {
             </div>
           </div>
         </div>
-        <Colophon />
       </div>
     </Frame>
   );
@@ -485,7 +480,6 @@ export function SkeletonPractice() {
             </div>
           </aside>
         </div>
-        <Colophon />
       </div>
     </Frame>
   );
@@ -530,7 +524,6 @@ export function SkeletonTutorial() {
           <Sk w={44} h={14} delay={0.28} />
           <Sk w={106} h={14} delay={0.32} style={{ marginLeft: "auto" }} />
         </div>
-        <Colophon />
       </div>
     </Frame>
   );
@@ -596,7 +589,6 @@ export function SkeletonAuth() {
           </div>
         </div>
       </div>
-      <Colophon />
     </Frame>
   );
 }
@@ -632,7 +624,6 @@ export function SkeletonOnboarding() {
             <Sk w={86} h={14} delay={0.22} />
           </div>
         </div>
-        <Colophon />
       </div>
     </Frame>
   );

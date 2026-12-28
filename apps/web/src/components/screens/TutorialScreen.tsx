@@ -3,7 +3,6 @@ import { useState } from "react";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { Button } from "@/components/ui/Button";
 import { GhostLink } from "@/components/ui/GhostLink";
-import { Colophon } from "@/components/ui/Colophon";
 import { SymbolA } from "@/components/symbols/SymbolA";
 import { SymbolB } from "@/components/symbols/SymbolB";
 
@@ -273,7 +272,6 @@ export function TutorialScreen() {
           </GhostLink>
         </div>
 
-        <Colophon />
       </div>
     </div>
   );

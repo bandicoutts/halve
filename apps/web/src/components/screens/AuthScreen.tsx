@@ -5,7 +5,6 @@ import { createClient } from "@/lib/supabase/client";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { GhostLink } from "@/components/ui/GhostLink";
 import { Button } from "@/components/ui/Button";
-import { Colophon } from "@/components/ui/Colophon";
 import { Mark } from "@/components/symbols/Mark";
 
 const PASSWORD_MIN_LENGTH = 15;
@@ -45,7 +44,6 @@ function AuthLayout({ form }: { form: React.ReactNode }) {
         </div>
         <div className="auth-form">{form}</div>
       </div>
-      <Colophon />
     </div>
   );
 }

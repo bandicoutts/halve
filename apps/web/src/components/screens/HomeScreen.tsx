@@ -5,7 +5,6 @@ import { SiteHeader } from "@/components/ui/SiteHeader";
 import { RulesModal } from "@/components/screens/RulesModal";
 import { GhostLink } from "@/components/ui/GhostLink";
 import { Button } from "@/components/ui/Button";
-import { Colophon } from "@/components/ui/Colophon";
 import { SymbolA } from "@/components/symbols/SymbolA";
 import { SymbolB } from "@/components/symbols/SymbolB";
 import { formatDuration } from "@/lib/format";
@@ -157,7 +156,6 @@ export function HomeScreen({
           </div>
           <PuzzlePreview />
         </section>
-        <Colophon />
       </div>
       <RulesModal open={showRules} onClose={() => setShowRules(false)} />
     </div>

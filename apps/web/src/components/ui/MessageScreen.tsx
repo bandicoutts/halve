@@ -2,7 +2,6 @@
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { GhostLink } from "@/components/ui/GhostLink";
 import { Button } from "@/components/ui/Button";
-import { Colophon } from "@/components/ui/Colophon";
 import { Mark } from "@/components/symbols/Mark";
 
 type MarkTone = "standard" | "soft" | "faint" | "quiet";
@@ -50,7 +49,6 @@ export function MessageScreen({ mark, kicker, headline, body, primary, secondary
             )}
           </div>
         </div>
-        <Colophon />
       </div>
     </div>
   );

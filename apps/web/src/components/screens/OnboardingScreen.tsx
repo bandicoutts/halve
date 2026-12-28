@@ -6,7 +6,6 @@ import { DISPLAY_NAME_MAX } from "@/lib/display-name";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { GhostLink } from "@/components/ui/GhostLink";
 import { Button } from "@/components/ui/Button";
-import { Colophon } from "@/components/ui/Colophon";
 
 interface OnboardingScreenProps {
   next: string;
@@ -97,7 +96,6 @@ export function OnboardingScreen({ next, displayName }: OnboardingScreenProps) {
           </div>
         </form>
 
-        <Colophon />
       </div>
     </div>
   );

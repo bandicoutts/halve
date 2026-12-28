@@ -718,13 +718,6 @@ body{
   font-variant-numeric:tabular-nums;
 }
 
-/* ── Colophon ─────────────────────────────────────────────────── */
-.colophon{
-  margin-top:44px; text-align:center;
-  font-family:var(--font-mono); font-size:var(--text-xs); letter-spacing:.14em;
-  text-transform:uppercase; color:var(--ink-3);
-}
-
 /* ── Responsive + motion preferences ────────────────────────────
    Breakpoint system, shared by every screen:
    · ≤480px    mobile — single column, tightened masthead

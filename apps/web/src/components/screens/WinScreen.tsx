@@ -4,7 +4,6 @@ import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { GhostLink } from "@/components/ui/GhostLink";
 import { Button } from "@/components/ui/Button";
-import { Colophon } from "@/components/ui/Colophon";
 import { SymbolA } from "@/components/symbols/SymbolA";
 import { SymbolB } from "@/components/symbols/SymbolB";
 import { formatDateLabel } from "@/lib/local-date";
@@ -216,7 +215,6 @@ export function WinScreen({
         </div>
       </section>
 
-      <Colophon />
     </div>
   );
 }
