@@ -26,6 +26,10 @@ test.describe("solve review mode", () => {
     await solveIfNeeded(page);
 
     await page.goto("/archive");
+    // Once today is solved, the side-card action should invite a review
+    // instead of inviting a fresh play ("Jump to today").
+    await expect(page.getByRole("link", { name: "Review today’s solve" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Jump to today" })).toHaveCount(0);
     // DayLink's aria-label is "Play today, {difficulty}, solved" for the
     // current day once it's solved — no href/date to read, it's a button.
     await page.getByRole("link", { name: /^Play today,.*solved$/ }).click();

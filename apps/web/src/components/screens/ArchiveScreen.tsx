@@ -135,6 +135,7 @@ export function ArchiveScreen({
   const atOldest = monthIdx === months.length - 1;
 
   const allDays = months.flatMap((m) => m.days);
+  const todaySolved = allDays.some((d) => d.isToday && d.solved);
   const firstNo = allDays.reduce((min, d) => Math.min(min, d.dayNo), allDays[0]?.dayNo ?? 1);
   const lastNo = allDays.reduce((max, d) => Math.max(max, d.dayNo), allDays[0]?.dayNo ?? 1);
 
@@ -249,7 +250,7 @@ export function ArchiveScreen({
                 </div>
               </div>
               <Button variant="butter" href="/play">
-                Jump to today
+                {todaySolved ? "Review today’s solve" : "Jump to today"}
               </Button>
             </div>
             {openNote && (
