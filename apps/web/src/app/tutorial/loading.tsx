@@ -1,1 +1,1 @@
-export { SkeletonSimple as default } from "@/components/ui/skeletons";
+export { SkeletonTutorial as default } from "@/components/ui/skeletons";

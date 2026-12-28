@@ -395,6 +395,15 @@ button.sc:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; 
 .ob-form { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; margin-top: 8px; text-align: left; }
 .ob-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 
+.sk {
+  background: rgba(59, 50, 44, .10);
+  animation: breathe 1.9s ease-in-out infinite;
+}
+.sk-pulse { animation: breathe 1.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sk, .sk-pulse { animation: none; }
+}
+
 @keyframes breathe {
   0%, 100% { opacity: 0.5; }
   50% { opacity: 1; }

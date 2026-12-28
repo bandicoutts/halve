@@ -1,1 +1,1 @@
-export { SkeletonSimple as default } from "@/components/ui/skeletons";
+export { SkeletonAuth as default } from "@/components/ui/skeletons";
